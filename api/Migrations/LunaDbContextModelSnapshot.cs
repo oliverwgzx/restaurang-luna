@@ -39,7 +39,8 @@ namespace Restaurang_luna.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserName");
+                    b.HasIndex("UserName")
+                        .IsUnique();
 
                     b.ToTable("Admins");
 
@@ -58,17 +59,60 @@ namespace Restaurang_luna.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("CustomerId_FK")
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("CheckedInAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("CustomerId_FK")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int");
 
                     b.Property<int>("GuestAmount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsSnapshotLocked")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SnapshotEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SnapshotName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SnapshotNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SnapshotPhone")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTimeOffset>("StartAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<int>("TableId_FK")
                         .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.HasKey("BookingId");
 
@@ -76,7 +120,9 @@ namespace Restaurang_luna.Migrations
 
                     b.HasIndex("StartAt");
 
-                    b.HasIndex("TableId_FK");
+                    b.HasIndex("Status", "StartAt");
+
+                    b.HasIndex("TableId_FK", "StartAt");
 
                     b.ToTable("Bookings");
 
@@ -84,25 +130,45 @@ namespace Restaurang_luna.Migrations
                         new
                         {
                             BookingId = new Guid("d6a6d2f0-1f44-4b77-9b6c-0c9d1a2b3c4d"),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 8, 1, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             CustomerId_FK = new Guid("b5b55e03-2d42-4b64-9a1d-3a4fd0a9e6a1"),
+                            Duration = 90,
                             GuestAmount = 2,
+                            IsSnapshotLocked = true,
+                            SnapshotEmail = "alice@example.com",
+                            SnapshotName = "Alice Johansson",
+                            SnapshotPhone = "+46701234567",
                             StartAt = new DateTimeOffset(new DateTime(2025, 9, 1, 17, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
                             TableId_FK = 1
                         },
                         new
                         {
                             BookingId = new Guid("a2b3c4d5-e6f7-4a89-9b01-23456789abcd"),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 8, 1, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             CustomerId_FK = new Guid("a1c7d3a6-8b10-4a1f-90a4-7f2f0d9b1234"),
+                            Duration = 90,
                             GuestAmount = 4,
+                            IsSnapshotLocked = true,
+                            SnapshotEmail = "bob@example.com",
+                            SnapshotName = "Bob Svensson",
+                            SnapshotPhone = "+46709876543",
                             StartAt = new DateTimeOffset(new DateTime(2025, 9, 2, 18, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
                             TableId_FK = 2
                         },
                         new
                         {
                             BookingId = new Guid("f1e2d3c4-b5a6-4789-8123-9abcdeff0011"),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 8, 1, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             CustomerId_FK = new Guid("c9e2f4b1-7a27-4c9c-8b3b-0b4c8a7f55e2"),
+                            Duration = 90,
                             GuestAmount = 6,
+                            IsSnapshotLocked = true,
+                            SnapshotName = "Klara",
+                            SnapshotPhone = "+46855500010",
                             StartAt = new DateTimeOffset(new DateTime(2025, 9, 3, 19, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Status = 0,
                             TableId_FK = 4
                         });
                 });
@@ -113,6 +179,9 @@ namespace Restaurang_luna.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -122,10 +191,16 @@ namespace Restaurang_luna.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int>("NoShowCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.HasKey("CustomerId");
 
@@ -137,21 +212,26 @@ namespace Restaurang_luna.Migrations
                         new
                         {
                             CustomerId = new Guid("b5b55e03-2d42-4b64-9a1d-3a4fd0a9e6a1"),
+                            Email = "alice@example.com",
                             FirstName = "Alice",
                             LastName = "Johansson",
+                            NoShowCount = 0,
                             PhoneNumber = "+46701234567"
                         },
                         new
                         {
                             CustomerId = new Guid("a1c7d3a6-8b10-4a1f-90a4-7f2f0d9b1234"),
+                            Email = "bob@example.com",
                             FirstName = "Bob",
                             LastName = "Svensson",
+                            NoShowCount = 0,
                             PhoneNumber = "+46709876543"
                         },
                         new
                         {
                             CustomerId = new Guid("c9e2f4b1-7a27-4c9c-8b3b-0b4c8a7f55e2"),
                             FirstName = "Klara",
+                            NoShowCount = 0,
                             PhoneNumber = "+46855500010"
                         });
                 });
@@ -284,8 +364,9 @@ namespace Restaurang_luna.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
-                    b.Property<int>("TableNr")
-                        .HasColumnType("int");
+                    b.Property<string>("TableNr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("TableId");
 
@@ -298,31 +379,31 @@ namespace Restaurang_luna.Migrations
                         {
                             TableId = 1,
                             Capacity = 2,
-                            TableNr = 1
+                            TableNr = "T1"
                         },
                         new
                         {
                             TableId = 2,
                             Capacity = 4,
-                            TableNr = 2
+                            TableNr = "T2"
                         },
                         new
                         {
                             TableId = 3,
                             Capacity = 4,
-                            TableNr = 3
+                            TableNr = "T3"
                         },
                         new
                         {
                             TableId = 4,
                             Capacity = 6,
-                            TableNr = 4
+                            TableNr = "T4"
                         },
                         new
                         {
                             TableId = 5,
                             Capacity = 8,
-                            TableNr = 5
+                            TableNr = "T5"
                         });
                 });
 
@@ -330,9 +411,7 @@ namespace Restaurang_luna.Migrations
                 {
                     b.HasOne("Resturang_luna.Models.Customer", "Customer")
                         .WithMany("Booking")
-                        .HasForeignKey("CustomerId_FK")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CustomerId_FK");
 
                     b.HasOne("Resturang_luna.Models.Table", "Table")
                         .WithMany("Booking")
