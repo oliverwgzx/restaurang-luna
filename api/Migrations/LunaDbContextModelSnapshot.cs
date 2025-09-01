@@ -22,7 +22,7 @@ namespace Restaurang_luna.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Resturang_luna.Models.Admin", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Admin", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -53,7 +53,7 @@ namespace Restaurang_luna.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Booking", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Booking", b =>
                 {
                     b.Property<Guid>("BookingId")
                         .ValueGeneratedOnAdd()
@@ -74,11 +74,13 @@ namespace Restaurang_luna.Migrations
                     b.Property<Guid?>("CustomerId_FK")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Duration")
-                        .HasColumnType("int");
-
                     b.Property<int>("GuestAmount")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bit")
+                        .HasColumnName("IsActive");
 
                     b.Property<bool>("IsSnapshotLocked")
                         .HasColumnType("bit");
@@ -105,8 +107,9 @@ namespace Restaurang_luna.Migrations
                     b.Property<DateTimeOffset>("StartAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("TableId_FK")
                         .HasColumnType("int");
@@ -122,7 +125,10 @@ namespace Restaurang_luna.Migrations
 
                     b.HasIndex("Status", "StartAt");
 
-                    b.HasIndex("TableId_FK", "StartAt");
+                    b.HasIndex("TableId_FK", "StartAt")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Bookings_TableId_StartAt_Active")
+                        .HasFilter("[IsActive] = 1");
 
                     b.ToTable("Bookings");
 
@@ -132,14 +138,13 @@ namespace Restaurang_luna.Migrations
                             BookingId = new Guid("d6a6d2f0-1f44-4b77-9b6c-0c9d1a2b3c4d"),
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 8, 1, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             CustomerId_FK = new Guid("b5b55e03-2d42-4b64-9a1d-3a4fd0a9e6a1"),
-                            Duration = 90,
                             GuestAmount = 2,
                             IsSnapshotLocked = true,
                             SnapshotEmail = "alice@example.com",
                             SnapshotName = "Alice Johansson",
                             SnapshotPhone = "+46701234567",
                             StartAt = new DateTimeOffset(new DateTime(2025, 9, 1, 17, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Status = 0,
+                            Status = "Confirmed",
                             TableId_FK = 1
                         },
                         new
@@ -147,14 +152,13 @@ namespace Restaurang_luna.Migrations
                             BookingId = new Guid("a2b3c4d5-e6f7-4a89-9b01-23456789abcd"),
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 8, 1, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             CustomerId_FK = new Guid("a1c7d3a6-8b10-4a1f-90a4-7f2f0d9b1234"),
-                            Duration = 90,
                             GuestAmount = 4,
                             IsSnapshotLocked = true,
                             SnapshotEmail = "bob@example.com",
                             SnapshotName = "Bob Svensson",
                             SnapshotPhone = "+46709876543",
                             StartAt = new DateTimeOffset(new DateTime(2025, 9, 2, 18, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Status = 0,
+                            Status = "Confirmed",
                             TableId_FK = 2
                         },
                         new
@@ -162,18 +166,17 @@ namespace Restaurang_luna.Migrations
                             BookingId = new Guid("f1e2d3c4-b5a6-4789-8123-9abcdeff0011"),
                             CreatedAt = new DateTimeOffset(new DateTime(2025, 8, 1, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             CustomerId_FK = new Guid("c9e2f4b1-7a27-4c9c-8b3b-0b4c8a7f55e2"),
-                            Duration = 90,
                             GuestAmount = 6,
                             IsSnapshotLocked = true,
                             SnapshotName = "Klara",
                             SnapshotPhone = "+46855500010",
                             StartAt = new DateTimeOffset(new DateTime(2025, 9, 3, 19, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Status = 0,
+                            Status = "Confirmed",
                             TableId_FK = 4
                         });
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Customer", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Customer", b =>
                 {
                     b.Property<Guid>("CustomerId")
                         .ValueGeneratedOnAdd()
@@ -236,7 +239,7 @@ namespace Restaurang_luna.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Menu", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Menu", b =>
                 {
                     b.Property<int>("MenuId")
                         .ValueGeneratedOnAdd()
@@ -353,7 +356,7 @@ namespace Restaurang_luna.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Table", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Table", b =>
                 {
                     b.Property<int>("TableId")
                         .ValueGeneratedOnAdd()
@@ -407,13 +410,13 @@ namespace Restaurang_luna.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Booking", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Booking", b =>
                 {
-                    b.HasOne("Resturang_luna.Models.Customer", "Customer")
+                    b.HasOne("Restaurang_luna.Models.Customer", "Customer")
                         .WithMany("Booking")
                         .HasForeignKey("CustomerId_FK");
 
-                    b.HasOne("Resturang_luna.Models.Table", "Table")
+                    b.HasOne("Restaurang_luna.Models.Table", "Table")
                         .WithMany("Booking")
                         .HasForeignKey("TableId_FK")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -424,12 +427,12 @@ namespace Restaurang_luna.Migrations
                     b.Navigation("Table");
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Customer", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Customer", b =>
                 {
                     b.Navigation("Booking");
                 });
 
-            modelBuilder.Entity("Resturang_luna.Models.Table", b =>
+            modelBuilder.Entity("Restaurang_luna.Models.Table", b =>
                 {
                     b.Navigation("Booking");
                 });
