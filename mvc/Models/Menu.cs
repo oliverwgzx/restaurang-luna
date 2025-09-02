@@ -1,0 +1,14 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace RestaurangLunaMvc.Models
+{
+    public class Menu
+    {
+        public int MenuId { get; set; }
+        public string MenuItem { get; set; }
+        public Double Price { get; set; }
+        public string Description { get; set; }
+        public bool IsPopular { get; set; }
+        public string? PicutreUrl { get; set; }
+    }
+}
