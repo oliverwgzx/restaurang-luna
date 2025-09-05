@@ -1,6 +1,6 @@
 ﻿namespace RestaurangLunaMvc.ViewModel.Menu
 {
-    public class GetMenuListVM
+    public class GetMenuListVm
     {
         public string MenuItem { get; set; }
         public double Price { get; set; }

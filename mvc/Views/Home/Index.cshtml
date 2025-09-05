@@ -1,8 +1,43 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
 }
+@model RestaurangLunaMvc.ViewModel.Menu.LandingPageVm
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (!Model.homePageDishes.Any())
+{
+    <p>No dishes available</p>
+}
+else
+{
+    <div id="dishCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000" >
+        <div class="carousel-inner">
+            @for (int i = 0; i < Model.homePageDishes.Count; i++)
+            {
+                var dish = Model.homePageDishes[i];
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <img src="@dish.PictureUrl" class="d-block w-100" alt="@dish.MenuItem" style="max-width:100vw; max-height:50vh; object-fit:cover;" />
+                    <div class="carousel-caption d-none d-md-block bg-black bg-opacity-50" style="left:0; right:0; bottom:0; width:100%;">
+                        <h5>
+                            @dish.MenuItem
+                        </h5>
+                        <p >@dish.Description</p>
+                    </div>
+                </div>
+            }
+    </div>
+     <button class="carousel-control-prev" type="button" data-bs-target="#dishCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+            <span class="visually-hidden">Previous</span>
+    </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#dishCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+            <span class="visually-hidden">Next</span>
+       </button>
+
+    </div>
+    <div class="text-center">
+        <h1 class="display-4">Welcome to restaurant Luna</h1>
+        <p>where home is a warm meal</p>
+        <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    </div>
+ }

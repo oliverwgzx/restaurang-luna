@@ -15,6 +15,10 @@ namespace RestaurangLunaMvc
                 {
                     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 });
+            builder.Services.AddHttpClient("LunaApi", client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7013/api/");
+            });
 
             var app = builder.Build();
 

@@ -1,21 +1,32 @@
 using System.Diagnostics;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using RestaurangLunaMvc.Models;
+using RestaurangLunaMvc.ViewModel.Menu;
 
 namespace RestaurangLunaMvc.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly HttpClient _httpClient;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IHttpClientFactory clientFactory)
         {
             _logger = logger;
+            _httpClient = clientFactory.CreateClient("LunaApi");
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var menuItems = await _httpClient.GetFromJsonAsync<List<MenuItemPicVm>>("Menu/popular");
+
+            var model = new LandingPageVm
+            {
+                homePageDishes = menuItems ?? new List<MenuItemPicVm>()
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()
