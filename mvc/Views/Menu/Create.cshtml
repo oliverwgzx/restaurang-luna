@@ -1,0 +1,40 @@
+﻿@model RestaurangLunaMvc.ViewModel.Menu.CreateMenuItemVM
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h2>
+    Create new menu item
+</h2>
+<form asp-action"Create" method="post">
+
+    <div>
+        <label asp-for="MenuItem" class="form-label"></label>
+        <input asp-for="MenuItem" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="Description" class="form-label"></label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="IsPopular" class="form-label"></label>
+        <input asp-for="IsPopular" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="PictureUrl" class="form-label"></label>
+        <input asp-for="PictureUrl" class="form-control" />
+    </div>
+
+    <button type="submit">Save</button>
+
+</form>
+

@@ -6,13 +6,13 @@
 
 
 <h1>Menu</h1>
+<a class="btn btn-primary" asp-area="" asp-controller="Menu" asp-action="Create">
+    Add new item
+</a>
 
-<p>
-    <a asp-action="Get">Create New</a>
-</p>
 <table class="table">
     <thead>
-        <tr>
+        <tr>    
             <th>
                 Dishes
             </th>
@@ -50,7 +50,7 @@
                 <img src="@item.PictureUrl" alt="Picutre of @item.MenuItem" class="img-thumbnail" style="width:15vh; height:15vh; object-fit:cover" />
             </td>
             <td>
-                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Edit", "Patch", new { IDataTokensMetadata = item.Id }) |
                 @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
                 @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
             </td>
