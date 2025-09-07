@@ -260,7 +260,7 @@ namespace Restaurang_luna.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("PicutreUrl")
+                    b.Property<string>("PictureUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("Price")
@@ -279,7 +279,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Classic pasta with creamy egg sauce, pancetta, and parmesan.",
                             IsPopular = true,
                             MenuItem = "Spaghetti Carbonara",
-                            PicutreUrl = "https://vasterbottensost.com/wp-content/uploads/2025/03/carbonara.jpg",
+                            PictureUrl = "https://vasterbottensost.com/wp-content/uploads/2025/03/carbonara.jpg",
                             Price = 120.0
                         },
                         new
@@ -288,7 +288,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Spicy tomato sauce with garlic, chili, and fresh parsley.",
                             IsPopular = false,
                             MenuItem = "Penne Arrabbiata",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3mx7DCimLIn1_B7a5JbY8SvzPT4jpahzeQ&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3mx7DCimLIn1_B7a5JbY8SvzPT4jpahzeQ&s",
                             Price = 100.0
                         },
                         new
@@ -297,7 +297,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Rich butter and parmesan sauce with silky fettuccine pasta.",
                             IsPopular = true,
                             MenuItem = "Fettuccine Alfredo",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpfJYxux157r0GogK-XhDhxjnTvmQYVgaPUg&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpfJYxux157r0GogK-XhDhxjnTvmQYVgaPUg&s",
                             Price = 140.0
                         },
                         new
@@ -306,7 +306,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Layered pasta with beef ragù, béchamel, and parmesan.",
                             IsPopular = true,
                             MenuItem = "Lasagna Bolognese",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkkjn3cMbzsNByc3-WkOob9H0c3ioINWgE5g&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkkjn3cMbzsNByc3-WkOob9H0c3ioINWgE5g&s",
                             Price = 160.0
                         },
                         new
@@ -315,7 +315,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Wood-fired pizza with tomato, mozzarella, and fresh basil.",
                             IsPopular = true,
                             MenuItem = "Margherita Pizza",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpBDIHxbtMe_C5SJhO2AujarCzMCKXQpO6Qw&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpBDIHxbtMe_C5SJhO2AujarCzMCKXQpO6Qw&s",
                             Price = 110.0
                         },
                         new
@@ -324,7 +324,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Full-bodied Italian red wine, served by the glass.",
                             IsPopular = false,
                             MenuItem = "Red Wine (Glass)",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLeLeVxyjldu8sSuMuPdL3EgzMT8Y68uWECg&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLeLeVxyjldu8sSuMuPdL3EgzMT8Y68uWECg&s",
                             Price = 75.0
                         },
                         new
@@ -333,7 +333,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Crisp Italian white wine, served chilled by the glass.",
                             IsPopular = false,
                             MenuItem = "White Wine (Glass)",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiRqs99I_sHPJ6eWHmEKrMYo66ZWYNLDNnqg&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiRqs99I_sHPJ6eWHmEKrMYo66ZWYNLDNnqg&s",
                             Price = 75.0
                         },
                         new
@@ -342,7 +342,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Strong Italian coffee served in a small cup.",
                             IsPopular = true,
                             MenuItem = "Espresso",
-                            PicutreUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqpOw-kv9-J1OzjJICx_KZEU-KhhLYfYKF1w&s",
+                            PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqpOw-kv9-J1OzjJICx_KZEU-KhhLYfYKF1w&s",
                             Price = 40.0
                         },
                         new
@@ -351,7 +351,7 @@ namespace Restaurang_luna.Migrations
                             Description = "Classic Italian dessert with mascarpone and espresso.",
                             IsPopular = true,
                             MenuItem = "Tiramisu",
-                            PicutreUrl = "https://staticcookist.akamaized.net/wp-content/uploads/sites/22/2024/09/THUMB-VIDEO-2_rev1-56.jpeg",
+                            PictureUrl = "https://staticcookist.akamaized.net/wp-content/uploads/sites/22/2024/09/THUMB-VIDEO-2_rev1-56.jpeg",
                             Price = 90.0
                         });
                 });
