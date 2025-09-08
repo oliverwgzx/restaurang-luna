@@ -1,4 +1,7 @@
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RestaurangLunaMvc.Data;
 
 namespace RestaurangLunaMvc
 {
@@ -7,6 +10,8 @@ namespace RestaurangLunaMvc
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddDbContext<RestaurangLunaMvcContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("RestaurangLunaMvcContext") ?? throw new InvalidOperationException("Connection string 'RestaurangLunaMvcContext' not found.")));
 
 
             // Add services to the container.

@@ -35,13 +35,13 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(modelItem => item.MenuItem)
+                @item.MenuItem
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.Price) kr
+                @item.Price.ToString("F2") SEK
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.Description)
+                @item.Description
             </td>
             <td>
                     <input type="checkbox" checked="@item.IsPopular" disabled class="form-check-input"/>
@@ -50,11 +50,11 @@
                 <img src="@item.PictureUrl" alt="Picutre of @item.MenuItem" class="img-thumbnail" style="width:15vh; height:15vh; object-fit:cover" />
             </td>
             <td>
-                @Html.ActionLink("Edit", "Patch", new { IDataTokensMetadata = item.Id }) |
-                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
+                <a href="@Url.Action("Edit", new { id = item.MenuId})" class="btn btn-primary btn btn-sm">Edit</a>
+                <a href="@Url.Action("Delete", new { id = item.MenuId })" class="btn btn-danger btn-sm">Delete</a>
             </td>
         </tr>
 }
     </tbody>
 </table>
+
