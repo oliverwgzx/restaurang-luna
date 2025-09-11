@@ -81,9 +81,8 @@ namespace RestaurangLunaMvc.Controllers
 
             try
             {
-                var json = JsonSerializer.Serialize(model);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-                var response = await _httpClient.PatchAsync($"Menu/{id}", content);
+ 
+                var response = await _httpClient.PatchAsJsonAsync($"Menu/{id}", model);
 
                 if (response.IsSuccessStatusCode)
                 {

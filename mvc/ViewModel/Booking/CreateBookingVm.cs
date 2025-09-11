@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace RestaurangLunaMvc.ViewModel.Booking
 {
@@ -6,10 +7,10 @@ namespace RestaurangLunaMvc.ViewModel.Booking
     {
         public DateTimeOffset StartAt { get; set; }
         public int Duration { get; set; } = 120;
+        [Range(1, 8, ErrorMessage = "Guests must be between 1 and 8")]
         public int GuestAmount { get; set; }
-        [JsonPropertyName("tableId_FK")]
         public int TableId { get; set; }
-        public string? TableLabel { get; set; }
+        public string? TableNr { get; set; }
         [JsonPropertyName("customerId_FK")]
         public Guid? CustomerId { get; set; }
 

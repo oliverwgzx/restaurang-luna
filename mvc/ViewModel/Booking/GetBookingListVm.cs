@@ -4,17 +4,17 @@ using System.Text.Json.Serialization;
 namespace RestaurangLunaMvc.ViewModel.Booking
 {
     public enum BookingStatus { Confirmed, CheckedIn, Completed, NoShow, Cancelled }
-    public enum BookingBucket { Previous, Current, Future, All }
+    public enum BookingBucket { Previous, Future, All }
     public class GetBookingListVm
     {
-        public DateTimeOffset StartAt { get; set; }
+        public DateTime StartAt { get; set; }
         public int Duration { get; set; }
-        public DateTimeOffset EndAt { get; set; }
+        public DateTime EndAt { get; set; }
 
         public int GuestAmount { get; set; }
         [JsonPropertyName("tableId_FK")]
         public int TableId { get; set; }
-        public string? TableLabel { get; set; }
+        public string? TableNr { get; set; }
         [JsonPropertyName("customerId_FK")]
         public Guid? CustomerId { get; set; }
 

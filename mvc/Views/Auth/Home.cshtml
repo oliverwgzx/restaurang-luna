@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+
+        <!-- Card 1: Get Bookings -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">View Bookings</h5>
+                    <p class="card-text">See a list of all bookings in the system.</p>
+                    <a asp-controller="Booking" asp-action="Index" class="btn btn-primary mt-auto">
+                        Go to Bookings
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Create Booking -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Create Booking</h5>
+                    <p class="card-text">Add a new booking quickly and easily.</p>
+                    <a asp-controller="Booking" asp-action="Create" class="btn btn-success mt-auto">
+                        Create Booking
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Edit Booking -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Edit Bookings</h5>
+                    <p class="card-text">Update or modify existing bookings.</p>
+                    <a asp-controller="Auth" asp-action="EditBookings" class="btn btn-warning mt-auto">
+                        Edit Booking
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

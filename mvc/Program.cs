@@ -1,7 +1,9 @@
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurangLunaMvc.Data;
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace RestaurangLunaMvc
 {
@@ -19,10 +21,23 @@ namespace RestaurangLunaMvc
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+
+                     options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                     options.JsonSerializerOptions.Converters.Add(
+                        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
                 });
+
+
             builder.Services.AddHttpClient("LunaApi", client =>
             {
                 client.BaseAddress = new Uri("https://localhost:7013/api/");
+            }).ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                return new HttpClientHandler()
+                {
+                    UseCookies = true,
+                    CookieContainer = new CookieContainer()
+                };
             });
 
             var app = builder.Build();

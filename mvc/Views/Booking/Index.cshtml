@@ -1,0 +1,95 @@
+﻿@model RestaurangLunaMvc.ViewModel.Booking.BookingPageVm
+
+
+@{
+    ViewData["Title"] = "Bookings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body">
+            <h2 class="card-title mb-4 text-primary">📅 Bookings</h2>
+
+            <form method="get" asp-action="Index" class="row g-3 mb-4 align-items-center">
+                <div class="col-auto">
+                    <label asp-for="Bucket" class="col-form-label fw-bold">Filter bookings:</label>
+                </div>
+                <div class="col-auto">
+                    <select asp-for="Bucket"
+                            asp-items="Html.GetEnumSelectList<BookingBucket>()"
+                            class="form-select shadow-sm"
+                            onchange="this.form.submit()">
+                    </select>
+                </div>
+            </form>
+
+            @if (Model.Bookings == null || !Model.Bookings.Any())
+            {
+                <div class="alert alert-info text-center shadow-sm">
+                    No bookings found for this category.
+                </div>
+            }
+            else
+            {
+                <!-- Bookings table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Guests</th>
+                                <th>Table</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.Bookings)
+                            {
+                                <tr>
+                                    <td>@b.StartAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@b.EndAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@b.GuestAmount</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">@b.TableNr</span>
+                                    </td>
+                                    <td>@b.SnapshotName</td>
+                                    <td>@b.SnapshotPhone</td>
+                                    <td>
+                                        @switch (b.Status.ToString())
+                                        {
+                                            case "Confirmed":
+                                                <span class="badge bg-primary">Confirmed</span>
+                                                break;
+                                            case "Completed":
+                                                <span class="badge bg-success">Completed</span>
+                                                break;
+                                            case "Cancelled":
+                                                <span class="badge bg-danger">Cancelled</span>
+                                                break;
+                                            case "NoShow":
+                                                <span class="badge bg-warning text-dark">No Show</span>
+                                                break;
+                                            case "CheckedIn":
+                                                <span class="badge bg-info text-dark">Checked In</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-light text-dark">@b.Status</span>
+                                                break;
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

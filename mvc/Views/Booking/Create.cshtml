@@ -1,0 +1,209 @@
+﻿@using RestaurangLunaMvc.ViewModel.Table
+@model RestaurangLunaMvc.ViewModel.Booking.CreateBookingVm
+
+
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body">
+            <h2 class="card-title mb-4 text-primary">📝 Create Booking</h2>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+
+            <form asp-action="Create" method="post" class="row g-3" id="create-booking-form">
+                @Html.AntiForgeryToken()
+
+
+                <div class="col-12 col-md-6">
+                    <label for="booking-date" class="form-label">Date</label>
+                    <input id="booking-date"
+                           type="date"
+                           class="form-control"
+                           required />
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="booking-slot" class="form-label">Start time</label>
+                    <select id="booking-slot" class="form-select" required>
+                        <option value="16:00">16:00</option>
+                        <option value="18:00">18:00</option>
+                        <option value="20:00">20:00</option>
+                        <option value="22:00">22:00</option>
+                    </select>
+                </div>
+
+
+                <!-- Hidden: StartAt (model-bound) -->
+                <input asp-for="StartAt" type="hidden" />
+
+                <!-- Duration is fixed: 120 minutes -->
+                <input asp-for="Duration" type="hidden" value="120" />
+
+                <!-- Guests -->
+                <div class="col-6 col-md-3">
+                    <label asp-for="GuestAmount" class="form-label">Number of guests</label>
+                    <select asp-for="GuestAmount" class="form-select" required>
+                        @for (int i = 1; i <= 8; i++)
+                        {
+                            <option value="@i">@i</option>
+                        }
+                    </select>
+                    <span asp-validation-for="GuestAmount" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                        @{
+                            var tables = ViewBag.Tables as List<GetTableListVm> ?? new List<GetTableListVm>();
+                        }
+                    <fieldset>
+                        <legend class="form-label">Choose Table</legend>
+                        <div class="d-flex flex-wrap gap-2" id="table-list">
+                            @foreach (var table in tables)
+                            {
+                                <button type="button" class="table-btn" data-id="@table.TableId" data-capacity="@table.Capacity">@table.TableNr</button>
+                            }
+                        </div>
+                        <input type="hidden" asp-for="TableId" />
+                        <span asp-validation-for="TableId" class="text-danger"></span>
+                        <div id="table-capacity" class="mt-2 text-muted"></div>
+                    </fieldset>
+                </div>
+
+                
+
+
+                <!-- Customer snapshot -->
+                <div class="col-12 col-md-6">
+                    <label asp-for="SnapshotName" class="form-label">Customer name</label>
+                    <input asp-for="SnapshotName" class="form-control" required />
+                    <span asp-validation-for="SnapshotName" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label asp-for="SnapshotPhone" class="form-label">Phone</label>
+                    <input asp-for="SnapshotPhone" class="form-control" />
+                    <span asp-validation-for="SnapshotPhone" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label asp-for="SnapshotEmail" class="form-label">Email</label>
+                    <input asp-for="SnapshotEmail" type="email" class="form-control" />
+                    <span asp-validation-for="SnapshotEmail" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="SnapshotNotes" class="form-label">Notes</label>
+                    <textarea asp-for="SnapshotNotes" rows="3" class="form-control" placeholder="Allergies, requests, etc."></textarea>
+                    <span asp-validation-for="SnapshotNotes" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 d-flex gap-2 mt-2">
+                    <button type="submit" class="btn btn-primary">Create Booking</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+            
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const guestInput       = document.getElementById('GuestAmount');
+          const tableList        = document.getElementById('table-list');
+          const hiddenTableId    = document.querySelector('input[name="TableId"]'); // Fixed: was looking for 'table-id'
+          const tableCapacityDiv = document.getElementById('table-capacity');
+
+          // Add these for date/time binding
+          const dateInput        = document.getElementById('booking-date');
+          const timeSelect       = document.getElementById('booking-slot');
+          const startAtInput     = document.querySelector('input[name="StartAt"]');
+
+          // Function to combine date and time into StartAt
+          function updateStartAt() {
+            const date = dateInput.value;
+            const time = timeSelect.value;
+            if (date && time) {
+              const dateTime = `${date}T${time}:00`;
+              startAtInput.value = dateTime;
+              console.log('Updated StartAt:', dateTime); // Debug
+            }
+          }
+
+          // Bind date/time changes
+          dateInput.addEventListener('change', updateStartAt);
+          timeSelect.addEventListener('change', updateStartAt);
+
+          function clearSelection() {
+            tableList.querySelectorAll('.table-btn').forEach(b => {
+              b.classList.remove('btn-primary');
+              b.classList.add('btn-outline-secondary');
+            });
+            hiddenTableId.value = '';
+            tableCapacityDiv.textContent = '';
+          }
+
+          function filterTables() {
+            const guests = parseInt(guestInput.value, 10) || 0;
+            tableList.querySelectorAll('.table-btn').forEach(btn => {
+              const capacity = parseInt(btn.dataset.capacity, 10) || 0;
+              const show = capacity >= guests;
+              btn.style.display = show ? 'inline-block' : 'none';
+              if (!show && hiddenTableId.value === btn.dataset.id) {
+                clearSelection();
+              }
+            });
+          }
+
+          tableList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.table-btn');
+            if (!btn) return;
+
+            if (getComputedStyle(btn).display === 'none') return;
+
+            tableList.querySelectorAll('.table-btn').forEach(b => {
+              b.classList.remove('btn-primary');
+              b.classList.add('btn-outline-secondary');
+            });
+            btn.classList.remove('btn-outline-secondary');
+            btn.classList.add('btn-primary');
+
+            hiddenTableId.value = btn.dataset.id;
+            tableCapacityDiv.textContent = `Capacity: ${btn.dataset.capacity} guests`;
+            console.log('Selected TableId:', btn.dataset.id); // Debug
+          });
+
+          guestInput.addEventListener('change', filterTables);
+          filterTables();
+
+          // Debug form submission
+          document.getElementById('create-booking-form').addEventListener('submit', function(e) {
+            console.log('=== FORM SUBMISSION DEBUG ===');
+            console.log('StartAt:', startAtInput.value);
+            console.log('TableId:', hiddenTableId.value);
+            console.log('Duration:', document.querySelector('input[name="Duration"]').value);
+            console.log('GuestAmount:', guestInput.value);
+            console.log('SnapshotName:', document.querySelector('input[name="SnapshotName"]').value);
+
+            // Check if required fields are filled
+            if (!startAtInput.value) {
+              alert('Please select date and time');
+              e.preventDefault();
+              return;
+            }
+            if (!hiddenTableId.value) {
+              alert('Please select a table');
+              e.preventDefault();
+              return;
+            }
+          });
+        });
+    </script>
+}
+
+
