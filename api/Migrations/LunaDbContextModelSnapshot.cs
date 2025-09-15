@@ -373,7 +373,8 @@ namespace Restaurang_luna.Migrations
 
                     b.HasKey("TableId");
 
-                    b.HasIndex("TableNr");
+                    b.HasIndex("TableNr")
+                        .IsUnique();
 
                     b.ToTable("Tables");
 
