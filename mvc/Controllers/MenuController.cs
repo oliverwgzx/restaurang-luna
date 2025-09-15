@@ -26,6 +26,7 @@ namespace RestaurangLunaMvc.Controllers
             return View(new CreateMenuItemVM());
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(CreateMenuItemVM vm)
         {
             if (!ModelState.IsValid)
@@ -41,10 +42,10 @@ namespace RestaurangLunaMvc.Controllers
                 return View(vm);
             }
 
-            return RedirectToAction(("Index"));
+            return RedirectToAction("Index");
         }
         [HttpGet]
-        public async Task<ActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
             var menuItem = await _httpClient.GetFromJsonAsync<GetMenuListVm>(($"Menu/{id}"));
 

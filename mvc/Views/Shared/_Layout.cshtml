@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="~/RestaurangLunaMvc.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css">
 </head>
-<body>
+<body  style="min-height:100vh;
+  background: linear-gradient(135deg, #f8f5e1 0%, #efe5cf 55%, #c44536 120%);
+  background-attachment: fixed;">
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: linear-gradient(135deg, #2d5016, #4a7c59);">
             <div class="container">
@@ -23,7 +25,6 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="navbarNav">
-                    <!-- Left side navigation -->
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
@@ -31,11 +32,7 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Menu" asp-action="Index">Menu</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
 
-                        @* Show Bookings only when logged in *@
                         @if (Context.Request.Cookies.ContainsKey("AuthToken"))
                         {
                             <li class="nav-item">
@@ -44,11 +41,9 @@
                         }
                     </ul>
 
-                    <!-- Right side authentication -->
                     <ul class="navbar-nav">
                         @if (Context.Request.Cookies.ContainsKey("AuthToken"))
                         {
-                            <!-- User is logged in - show logout -->
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="bi bi-person-circle"></i> Account
@@ -56,7 +51,13 @@
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
                                         <a class="dropdown-item" asp-controller="Booking" asp-action="Index">
-                                            <i class="bi bi-calendar-check"></i> My Bookings
+                                            <i class="bi bi-calendar-check"></i> Bookings
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Auth" asp-action="Home">
+                                            <i class="bi bi-calendar-check"></i> Admin View
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
@@ -72,7 +73,6 @@
                         }
                         else
                         {
-                            <!-- User is not logged in - show login -->
                             <li class="nav-item">
                                 <a class="nav-link btn btn-outline-warning rounded-pill px-3 ms-2" asp-area="" asp-controller="Auth" asp-action="Index">
                                     <i class="bi bi-box-arrow-in-right"></i> Login
@@ -85,16 +85,19 @@
         </nav>
     </header>
 
-
-    <div class="container mt-4">
+    <div class="container my-4" style="min-height: calc(100vh - 160px);">
+        <div class="bg-white shadow rounded-4 p-4 p-lg-5 text-center">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
+    </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="bg-transparent border-0">
         <div class="container">
+            <div class="bg-white shadow-sm rounded-4 py-3 px-4 my-3 text-muted">
             &copy; 2025 - RestaurangLunaMvc - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

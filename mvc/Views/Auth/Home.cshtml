@@ -5,7 +5,6 @@
 <div class="container mt-4">
     <div class="row row-cols-1 row-cols-md-3 g-4">
 
-        <!-- Card 1: Get Bookings -->
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body d-flex flex-column">
@@ -18,7 +17,6 @@
             </div>
         </div>
 
-        <!-- Card 2: Create Booking -->
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body d-flex flex-column">
@@ -31,18 +29,38 @@
             </div>
         </div>
 
-        <!-- Card 3: Edit Booking -->
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body d-flex flex-column">
                     <h5 class="card-title">Edit Bookings</h5>
                     <p class="card-text">Update or modify existing bookings.</p>
-                    <a asp-controller="Auth" asp-action="EditBookings" class="btn btn-warning mt-auto">
+                    <a asp-controller="Booking" asp-action="Index" class="btn btn-warning mt-auto">
                         Edit Booking
                     </a>
                 </div>
             </div>
         </div>
-
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Edit Menu</h5>
+                    <p class="card-text">Update or modify existing Menu items.</p>
+                    <a asp-controller="Menu" asp-action="Index" class="btn btn-warning mt-auto">
+                        Edit Menu
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Go to tables</h5>
+                    <p class="card-text">Got to list of Tables </p>
+                    <a asp-controller="Table" asp-action="Index" class="btn btn-primary mt-auto">
+                        Go to Tables
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

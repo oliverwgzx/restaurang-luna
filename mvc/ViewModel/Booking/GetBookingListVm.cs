@@ -3,10 +3,13 @@ using System.Text.Json.Serialization;
 
 namespace RestaurangLunaMvc.ViewModel.Booking
 {
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum BookingStatus { Confirmed, CheckedIn, Completed, NoShow, Cancelled }
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum BookingBucket { Previous, Future, All }
     public class GetBookingListVm
     {
+        public Guid BookingId { get; set; }
         public DateTime StartAt { get; set; }
         public int Duration { get; set; }
         public DateTime EndAt { get; set; }

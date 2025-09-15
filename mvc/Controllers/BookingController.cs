@@ -115,23 +115,155 @@ namespace RestaurangLunaMvc.Controllers
         }
 
         // GET: BookingController/Edit/5
-        public ActionResult Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
-            return View();
+            var booking = await _httpClient.GetFromJsonAsync<GetBookingListVm>($"Booking/{id}");
+
+            if (booking == null)
+            {
+                return NotFound();
+            }
+
+            var patchModel = new PatchBookingVm
+            {
+                BookingId = booking.BookingId,
+                StartAt = booking.StartAt,
+                Duration = 120,
+                GuestAmount = booking.GuestAmount,
+                TableId = booking.TableId,
+                CustomerId = booking.CustomerId,
+                Status = booking.Status
+            };
+            await LoadAllTables();
+            return View(patchModel);
         }
 
         // POST: BookingController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public async Task<IActionResult> Edit(Guid id, PatchBookingVm model)
+        {
+
+
+            Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
+            if (!ModelState.IsValid)
+            {
+                Console.WriteLine("ModelState invalid:");
+                foreach (var error in ModelState)
+                {
+                    Console.WriteLine($"  {error.Key}: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
+                }
+                await LoadAllTables();
+                return View(model);
+            }
+
+            Console.WriteLine($"StartAt value: {model.StartAt}");
+            if (model.StartAt.HasValue && model.StartAt.Value <= DateTimeOffset.Now)
+            {
+                Console.WriteLine("StartAt is in the past");
+                ModelState.AddModelError("", "Booking cannot be in the past");
+                await LoadAllTables();
+                return View(model);
+            }
+
+            if (model.StartAt.HasValue)
+            {
+                var hour = model.StartAt.Value.Hour;
+                Console.WriteLine($"StartAt hour: {hour}");
+                var allowedHours = new[] { 16, 18, 20, 22 };
+                if (!allowedHours.Contains(hour) || model.StartAt.Value.Minute != 0)
+                {
+                    Console.WriteLine("Invalid time slot");
+                    ModelState.AddModelError("", "Please select 16:00, 18:00, 20:00, or 22:00");
+                    await LoadAllTables();
+                    return View(model);
+                }
+            }
+
+            try
+            {
+                var authToken = Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(authToken))
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                }   
+                var response = await _httpClient.PatchAsJsonAsync($"Booking/{id}", model);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = "Booking updated successfully";
+                    return RedirectToAction("Index");
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+
+
+                    string userMessage;
+                    if (errorContent.Contains("capacity"))
+                    {
+
+                        userMessage = "The selected table doesn't have enough capacity for the number of guests. Please choose a larger table or reduce the guest count.";
+                    }
+                    else if (errorContent.Contains("already booked") || errorContent.Contains("conflict"))
+                    {
+                        userMessage = "This table is already booked at the selected time. Please choose a different table or time slot.";
+                    }
+                    else
+                    {
+                        userMessage = "Unable to update booking. Please check your selections and try again.";
+                    }
+
+                    ModelState.AddModelError("", userMessage);
+                    await LoadAllTables();
+                    return View(model);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError("", $"Network error: {ex.Message}");
+                await LoadAllTables();
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", $"Unexpected error: {ex.Message}");
+                await LoadAllTables();
+                return View(model);
+            }
+        }
+        private async Task LoadAllTables()
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                Console.WriteLine("Starting LoadAllTables...");
+
+                var response = await _httpClient.GetAsync("Table");
+                Console.WriteLine($"API Response Status: {response.StatusCode}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var jsonContent = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Raw JSON: {jsonContent}");
+
+                    var allTables = await response.Content.ReadFromJsonAsync<List<GetTableListVm>>();
+                    Console.WriteLine($"Deserialized {allTables?.Count ?? 0} tables");
+
+                    ViewBag.AllTables = allTables ?? new List<GetTableListVm>();
+                }
+                else
+                {
+                    Console.WriteLine($"API call failed: {response.StatusCode}");
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Error content: {errorContent}");
+                    ViewBag.AllTables = new List<GetTableListVm>();
+                }
             }
-            catch
+            catch (Exception ex)
             {
-                return View();
+                Console.WriteLine($"Exception in LoadAllTables: {ex.Message}");
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                ViewBag.AllTables = new List<GetTableListVm>();
             }
         }
 

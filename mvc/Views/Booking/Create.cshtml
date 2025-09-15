@@ -10,7 +10,7 @@
     <div class="card shadow-lg border-0 rounded-3">
         <div class="card-body">
             <h2 class="card-title mb-4 text-primary">📝 Create Booking</h2>
-
+            <p class="text-primary">Each booking lasts for two hours</p>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
 
@@ -36,14 +36,9 @@
                     </select>
                 </div>
 
-
-                <!-- Hidden: StartAt (model-bound) -->
                 <input asp-for="StartAt" type="hidden" />
-
-                <!-- Duration is fixed: 120 minutes -->
                 <input asp-for="Duration" type="hidden" value="120" />
 
-                <!-- Guests -->
                 <div class="col-6 col-md-3">
                     <label asp-for="GuestAmount" class="form-label">Number of guests</label>
                     <select asp-for="GuestAmount" class="form-select" required>
@@ -74,9 +69,6 @@
                 </div>
 
                 
-
-
-                <!-- Customer snapshot -->
                 <div class="col-12 col-md-6">
                     <label asp-for="SnapshotName" class="form-label">Customer name</label>
                     <input asp-for="SnapshotName" class="form-control" required />
@@ -116,26 +108,26 @@
         document.addEventListener('DOMContentLoaded', function () {
           const guestInput       = document.getElementById('GuestAmount');
           const tableList        = document.getElementById('table-list');
-          const hiddenTableId    = document.querySelector('input[name="TableId"]'); // Fixed: was looking for 'table-id'
+          const hiddenTableId    = document.querySelector('input[name="TableId"]'); 
           const tableCapacityDiv = document.getElementById('table-capacity');
 
-          // Add these for date/time binding
+          
           const dateInput        = document.getElementById('booking-date');
           const timeSelect       = document.getElementById('booking-slot');
           const startAtInput     = document.querySelector('input[name="StartAt"]');
 
-          // Function to combine date and time into StartAt
+          
           function updateStartAt() {
             const date = dateInput.value;
             const time = timeSelect.value;
             if (date && time) {
               const dateTime = `${date}T${time}:00`;
               startAtInput.value = dateTime;
-              console.log('Updated StartAt:', dateTime); // Debug
+              console.log('Updated StartAt:', dateTime); 
             }
           }
 
-          // Bind date/time changes
+          
           dateInput.addEventListener('change', updateStartAt);
           timeSelect.addEventListener('change', updateStartAt);
 
@@ -175,13 +167,13 @@
 
             hiddenTableId.value = btn.dataset.id;
             tableCapacityDiv.textContent = `Capacity: ${btn.dataset.capacity} guests`;
-            console.log('Selected TableId:', btn.dataset.id); // Debug
+            console.log('Selected TableId:', btn.dataset.id); 
           });
 
           guestInput.addEventListener('change', filterTables);
           filterTables();
 
-          // Debug form submission
+          
           document.getElementById('create-booking-form').addEventListener('submit', function(e) {
             console.log('=== FORM SUBMISSION DEBUG ===');
             console.log('StartAt:', startAtInput.value);
@@ -190,7 +182,7 @@
             console.log('GuestAmount:', guestInput.value);
             console.log('SnapshotName:', document.querySelector('input[name="SnapshotName"]').value);
 
-            // Check if required fields are filled
+            
             if (!startAtInput.value) {
               alert('Please select date and time');
               e.preventDefault();

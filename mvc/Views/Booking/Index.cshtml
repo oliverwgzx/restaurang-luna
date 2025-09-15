@@ -1,4 +1,5 @@
-﻿@model RestaurangLunaMvc.ViewModel.Booking.BookingPageVm
+﻿@using RestaurangLunaMvc.ViewModel.Booking
+@model RestaurangLunaMvc.ViewModel.Booking.BookingPageVm
 
 
 @{
@@ -32,7 +33,6 @@
             }
             else
             {
-                <!-- Bookings table -->
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="table-dark">
@@ -44,6 +44,7 @@
                                 <th>Customer</th>
                                 <th>Phone</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -83,11 +84,33 @@
                                                 break;
                                         }
                                     </td>
+                                    <td>
+                                        @if (Model.Bucket == BookingBucket.Future || b.StartAt > DateTimeOffset.Now)
+                                        {
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="@Url.Action("Edit", new { id = b.BookingId })"
+                                                   class="btn btn-primary btn-sm"
+                                                   title="Edit booking">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a href="@Url.Action("Delete", new { id = b.BookingId })"
+                                                   class="btn btn-danger btn-sm"
+                                                   title="Delete booking"
+                                                   onclick="return confirm('Are you sure you want to delete this booking?')">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">-</span>
+                                        }
+                                    </td>
                                 </tr>
                             }
-                        </tbody>
-                    </table>
-                </div>
+                    </tbody>
+                </table>
+            </div>
             }
         </div>
     </div>

@@ -1,0 +1,44 @@
+﻿@model IEnumerable<RestaurangLunaMvc.ViewModel.Table.GetTableListVm>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Tables</h1>
+@if (Context.Request.Cookies.ContainsKey("AuthToken"))
+{
+    <a class="btn btn-primary" asp-area="" asp-controller="Table" asp-action="Create">Add new table</a>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                Table number
+            </th>
+            <th>
+                Guest capacity
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.TableNr)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Capacity)
+            </td>
+                @if (Context.Request.Cookies.ContainsKey("AuthToken"))
+                {
+                    <td>
+                        <a href="@Url.Action("Edit", new { id = item.TableId })" class="btn btn-primary btn btn-sm m-2">Edit</a>
+                        <a href="@Url.Action("Delete", "Table", new { id = item.TableId })" class="btn btn-danger btn-sm">Delete</a>
+                    </td>
+                }
+        </tr>
+}
+    </tbody>
+</table>

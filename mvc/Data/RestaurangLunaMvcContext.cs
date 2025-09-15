@@ -15,5 +15,6 @@ namespace RestaurangLunaMvc.Data
         }
 
         public DbSet<RestaurangLunaMvc.Models.Admin> Admin { get; set; } = default!;
+        public DbSet<RestaurangLunaMvc.Models.Table> Table { get; set; } = default!;
     }
 }
