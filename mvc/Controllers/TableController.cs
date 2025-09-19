@@ -111,13 +111,13 @@ namespace RestaurangLunaMvc.Controllers
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
                     ModelState.AddModelError("", $"Failed to update table: {errorContent}");
-                    return View(model); // Return view instead of redirecting
+                    return View(model); 
                 }
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError("", $"Could not update table: {ex.Message}");
-                return View(model); // Return view instead of redirecting
+                return View(model);
             }
         }
 
