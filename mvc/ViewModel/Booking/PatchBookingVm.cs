@@ -1,10 +1,12 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace RestaurangLunaMvc.ViewModel.Booking
 {
 
     public class PatchBookingVm
     {
+        [Required(ErrorMessage = "No booking found")]
         public Guid BookingId { get; set; }
         public DateTimeOffset? StartAt { get; set; }
         public int? Duration { get; set; }

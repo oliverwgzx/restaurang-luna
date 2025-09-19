@@ -148,7 +148,6 @@ namespace RestaurangLunaMvc.Controllers
             Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
             if (!ModelState.IsValid)
             {
-                Console.WriteLine("ModelState invalid:");
                 foreach (var error in ModelState)
                 {
                     Console.WriteLine($"  {error.Key}: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
@@ -160,7 +159,6 @@ namespace RestaurangLunaMvc.Controllers
             Console.WriteLine($"StartAt value: {model.StartAt}");
             if (model.StartAt.HasValue && model.StartAt.Value <= DateTimeOffset.Now)
             {
-                Console.WriteLine("StartAt is in the past");
                 ModelState.AddModelError("", "Booking cannot be in the past");
                 await LoadAllTables();
                 return View(model);
@@ -173,7 +171,6 @@ namespace RestaurangLunaMvc.Controllers
                 var allowedHours = new[] { 16, 18, 20, 22 };
                 if (!allowedHours.Contains(hour) || model.StartAt.Value.Minute != 0)
                 {
-                    Console.WriteLine("Invalid time slot");
                     ModelState.AddModelError("", "Please select 16:00, 18:00, 20:00, or 22:00");
                     await LoadAllTables();
                     return View(model);
@@ -236,56 +233,80 @@ namespace RestaurangLunaMvc.Controllers
         {
             try
             {
-                Console.WriteLine("Starting LoadAllTables...");
 
                 var response = await _httpClient.GetAsync("Table");
-                Console.WriteLine($"API Response Status: {response.StatusCode}");
 
                 if (response.IsSuccessStatusCode)
                 {
                     var jsonContent = await response.Content.ReadAsStringAsync();
-                    Console.WriteLine($"Raw JSON: {jsonContent}");
 
-                    var allTables = await response.Content.ReadFromJsonAsync<List<GetTableListVm>>();
-                    Console.WriteLine($"Deserialized {allTables?.Count ?? 0} tables");
+                    var allTables = await response.Content.ReadFromJsonAsync<List<GetTableListVm>>();;
 
                     ViewBag.AllTables = allTables ?? new List<GetTableListVm>();
                 }
                 else
                 {
-                    Console.WriteLine($"API call failed: {response.StatusCode}");
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    Console.WriteLine($"Error content: {errorContent}");
                     ViewBag.AllTables = new List<GetTableListVm>();
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception in LoadAllTables: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
                 ViewBag.AllTables = new List<GetTableListVm>();
             }
         }
 
         // GET: BookingController/Delete/5
-        public ActionResult Delete(int id)
+        public async Task<ActionResult> Delete(Guid id)
         {
-            return View();
+            try
+            {
+                var authToken = Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(authToken))
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                }
+
+                var booking = await _httpClient.GetFromJsonAsync<GetBookingListVm>($"Booking/{id}");
+
+                if (booking == null)
+                {
+                    return NotFound();
+                }
+
+                return View(booking);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error retrieving menu item: {ex.Message}";
+                return View("Index");
+            }
         }
 
         // POST: BookingController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
+        public async Task<ActionResult> DeleteConfirm(Guid id)
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                var response = await _httpClient.DeleteAsync($"Booking/{id}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = "Booking deleted successfully!";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Failed to delete booking";
+                }
             }
-            catch
+            catch (Exception ex)
             {
-                return View();
+                TempData["ErrorMessage"] = $"Error deleting menu item: {ex.Message}";
             }
+
+            return View("Index");
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using RestaurangLunaMvc.Models;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace RestaurangLunaMvc.ViewModel.Booking
@@ -9,11 +10,13 @@ namespace RestaurangLunaMvc.ViewModel.Booking
     public enum BookingBucket { Previous, Future, All }
     public class GetBookingListVm
     {
+        [Required(ErrorMessage = "Booking id is required")]
         public Guid BookingId { get; set; }
         public DateTime StartAt { get; set; }
         public int Duration { get; set; }
         public DateTime EndAt { get; set; }
-
+        [Required(ErrorMessage = "Number of guest need to be between 1 and 8")]
+        [Range(1, 8)]
         public int GuestAmount { get; set; }
         [JsonPropertyName("tableId_FK")]
         public int TableId { get; set; }

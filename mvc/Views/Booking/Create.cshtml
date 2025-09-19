@@ -106,17 +106,17 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-          const guestInput       = document.getElementById('GuestAmount');
-          const tableList        = document.getElementById('table-list');
-          const hiddenTableId    = document.querySelector('input[name="TableId"]'); 
+          const guestInput = document.getElementById('GuestAmount');
+          const tableList = document.getElementById('table-list');
+          const hiddenTableId  = document.querySelector('input[name="TableId"]'); 
           const tableCapacityDiv = document.getElementById('table-capacity');
 
           
-          const dateInput        = document.getElementById('booking-date');
-          const timeSelect       = document.getElementById('booking-slot');
-          const startAtInput     = document.querySelector('input[name="StartAt"]');
+          const dateInput = document.getElementById('booking-date');
+          const timeSelect = document.getElementById('booking-slot');
+          const startAtInput = document.querySelector('input[name="StartAt"]');
 
-          
+          // Combines date and time
           function updateStartAt() {
             const date = dateInput.value;
             const time = timeSelect.value;
@@ -127,7 +127,7 @@
             }
           }
 
-          
+          //trigger when user changes date or time
           dateInput.addEventListener('change', updateStartAt);
           timeSelect.addEventListener('change', updateStartAt);
 
@@ -140,6 +140,7 @@
             tableCapacityDiv.textContent = '';
           }
 
+          //Filters by table capacity and guest amount
           function filterTables() {
             const guests = parseInt(guestInput.value, 10) || 0;
             tableList.querySelectorAll('.table-btn').forEach(btn => {
@@ -152,6 +153,7 @@
             });
           }
 
+          //Handles table clicks
           tableList.addEventListener('click', (e) => {
             const btn = e.target.closest('.table-btn');
             if (!btn) return;
@@ -173,9 +175,8 @@
           guestInput.addEventListener('change', filterTables);
           filterTables();
 
-          
+          //Form validation
           document.getElementById('create-booking-form').addEventListener('submit', function(e) {
-            console.log('=== FORM SUBMISSION DEBUG ===');
             console.log('StartAt:', startAtInput.value);
             console.log('TableId:', hiddenTableId.value);
             console.log('Duration:', document.querySelector('input[name="Duration"]').value);

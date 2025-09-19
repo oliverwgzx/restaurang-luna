@@ -36,6 +36,12 @@ namespace RestaurangLunaMvc.Controllers
                 return View(vm);
             }
 
+            var authToken = Request.Cookies["AuthToken"];
+            if (!string.IsNullOrEmpty(authToken))
+            {
+                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+            }
+
             var response = await _httpClient.PostAsJsonAsync("Table", vm);
 
             if (response.IsSuccessStatusCode)
@@ -89,6 +95,12 @@ namespace RestaurangLunaMvc.Controllers
             }
             try
             {
+                var authToken = Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(authToken))
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                }
+
                 var response = await _httpClient.PatchAsJsonAsync($"Table/{id}", model);
                 if (response.IsSuccessStatusCode)
                 {
@@ -141,6 +153,12 @@ namespace RestaurangLunaMvc.Controllers
         {
             try
             {
+                var authToken = Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(authToken))
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                }
+
                 var response = await _httpClient.DeleteAsync($"Table/{id}");
 
                 if (response.IsSuccessStatusCode)

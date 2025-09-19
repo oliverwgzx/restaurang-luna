@@ -9,6 +9,8 @@ namespace RestaurangLunaMvc.ViewModel.Booking
         public int Duration { get; set; } = 120;
         [Range(1, 8, ErrorMessage = "Guests must be between 1 and 8")]
         public int GuestAmount { get; set; }
+        [Required(ErrorMessage = "No table selected")]
+        [JsonPropertyName("tableId_FK")]
         public int TableId { get; set; }
         public string? TableNr { get; set; }
         [JsonPropertyName("customerId_FK")]

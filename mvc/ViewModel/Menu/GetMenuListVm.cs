@@ -1,4 +1,6 @@
-﻿namespace RestaurangLunaMvc.ViewModel.Menu
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace RestaurangLunaMvc.ViewModel.Menu
 {
     public class GetMenuListVm
     {

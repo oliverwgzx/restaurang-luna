@@ -34,6 +34,12 @@ namespace RestaurangLunaMvc.Controllers
                 return View(vm);
             }
 
+            var authToken = Request.Cookies["AuthToken"];
+            if (!string.IsNullOrEmpty(authToken))
+            {
+                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+            }
+
             var resposne = await _httpClient.PostAsJsonAsync("Menu", vm);
 
             if (!resposne.IsSuccessStatusCode)
@@ -82,7 +88,12 @@ namespace RestaurangLunaMvc.Controllers
 
             try
             {
- 
+                var authToken = Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(authToken))
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                }
+
                 var response = await _httpClient.PatchAsJsonAsync($"Menu/{id}", model);
 
                 if (response.IsSuccessStatusCode)
@@ -118,10 +129,6 @@ namespace RestaurangLunaMvc.Controllers
 
                 return View(menuItem);
             }
-            catch (HttpRequestException)
-            {
-                return NotFound();
-            }
             catch (Exception ex)
             {
                 TempData["ErrorMessage"] = $"Error retrieving menu item: {ex.Message}";
@@ -133,6 +140,12 @@ namespace RestaurangLunaMvc.Controllers
         {
             try
             {
+                var authToken = Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(authToken))
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                }
+
                 var response = await _httpClient.DeleteAsync($"Menu/{id}");
 
                 if (response.IsSuccessStatusCode)
