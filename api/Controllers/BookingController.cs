@@ -63,8 +63,8 @@ namespace Restaurang_luna.Controllers
         }
 
         // POST api/<BookingController>
-        [Authorize]
-        //[HttpPost]
+        [AllowAnonymous]
+        [HttpPost]
         [Consumes("application/json", "application/*+json")]
         public async Task<ActionResult<BookingListDto>> Create([FromBody] BookingRequestDto dto, CancellationToken ct)
         {
