@@ -1,0 +1,242 @@
+﻿@model RestaurangLunaMvc.ViewModel.Booking.PatchBookingVm
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+  <div class="container mt-4">
+  <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="d-flex align-items-center mb-4">
+                <a asp-action="Index" class="btn btn-outline-secondary me-3">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="mb-0 text-primary">
+                        <i class="bi bi-calendar-event me-2"></i>Edit Booking
+                    </h2>
+                    <small class="text-muted">Booking ID: @Model.BookingId</small>
+                </div>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.BookingId" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <input type="hidden" asp-for="BookingId" />
+                <input type="hidden" asp-for="CustomerId" />
+                <input type="hidden" asp-for="Duration" value="120" />
+                <input type="hidden" asp-for="StartAt" />
+
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calendar-check me-2"></i>Booking Details
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="booking-date" class="form-label fw-semibold">
+                                    <i class="bi bi-calendar3 me-1 text-primary"></i>Date
+                                </label>
+                                <input id="booking-date"
+                                       type="date"
+                                       class="form-control form-control-lg"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                       required />
+                                <div class="form-text">Select future date</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="booking-time" class="form-label fw-semibold">
+                                    <i class="bi bi-clock me-1 text-primary"></i>Time
+                                </label>
+                                <select id="booking-time" class="form-select form-select-lg" required>
+                                    <option value="">Select time...</option>
+                                    <option value="16:00">16:00 (4:00 PM)</option>
+                                    <option value="18:00">18:00 (6:00 PM)</option>
+                                    <option value="20:00">20:00 (8:00 PM)</option>
+                                    <option value="22:00">22:00 (10:00 PM)</option>
+                                </select>
+                                <div class="form-text">2-hour duration each slot</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="GuestAmount" class="form-label fw-semibold">
+                                    <i class="bi bi-people me-1 text-primary"></i>Number of Guests
+                                </label>
+                                <select asp-for="GuestAmount" class="form-select form-select-lg">
+                                    <option value="">Select guests...</option>
+                                    @for (int i = 1; i <= 8; i++)
+                                    {
+                                        <option value="@i">@i @(i == 1 ? "Guest" : "Guests")</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="GuestAmount" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="TableId" class="form-label fw-semibold">
+                                    <i class="bi bi-table me-1 text-primary"></i>Table
+                                </label>
+                                <select asp-for="TableId" class="form-select form-select-lg">
+                                    <option value="">Select table...</option>
+                                    @if (ViewBag.AllTables != null)
+                                    {
+                                        @foreach (var table in (IEnumerable<dynamic>)ViewBag.AllTables)
+                                        {
+                                            <option value="@table.TableId">@table.TableNr - @table.Capacity seats</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="TableId" class="text-danger small"></span>
+                                <div class="form-text">
+                                    @if (ViewBag.AllTables == null)
+                                    {
+                                        <span class="text-warning">Tables not loaded</span>
+                                    }
+                                    else
+                                    {
+                                        <span>API will check availability</span>
+                                    }
+                                </div>
+
+                            <div class="col-12">
+                                <label asp-for="Status" class="form-label fw-semibold">
+                                    <i class="bi bi-flag me-1 text-primary"></i>Booking Status
+                                </label>
+                                <select asp-for="Status" class="form-select form-select-lg">
+                                    <option value="Confirmed">✅ Confirmed</option>
+                                    <option value="CheckedIn">🚪 Checked In</option>
+                                    <option value="Completed">✅ Completed</option>
+                                    <option value="Cancelled">❌ Cancelled</option>
+                                    <option value="NoShow">⚠️ No Show</option>
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-check-circle me-2"></i>Save Changes
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <a asp-action="Index" class="btn btn-outline-secondary btn-lg w-100">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mt-3 pt-3 border-top">
+                            <div class="col-12 text-center mb-2">
+                                <small class="text-muted fw-semibold">Quick Status Updates</small>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-success btn-sm w-100"
+                                        onclick="setStatusAndSubmit('CheckedIn')">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    <span class="d-none d-md-inline ms-1">Check In</span>
+                                </button>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-primary btn-sm w-100"
+                                        onclick="setStatusAndSubmit('Completed')">
+                                    <i class="bi bi-check-all"></i>
+                                    <span class="d-none d-md-inline ms-1">Complete</span>
+                                </button>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-warning btn-sm w-100"
+                                        onclick="confirmStatusChange('NoShow')">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    <span class="d-none d-md-inline ms-1">No Show</span>
+                                </button>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-danger btn-sm w-100"
+                                        onclick="confirmStatusChange('Cancelled')">
+                                    <i class="bi bi-x-octagon"></i>
+                                    <span class="d-none d-md-inline ms-1">Cancel</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setStatusAndSubmit(status) {
+        document.getElementById('Status').value = status;
+        updateStartAtAndSubmit();
+    }
+
+    function confirmStatusChange(status) {
+        const messages = {
+            'NoShow': 'Mark this booking as No Show?',
+            'Cancelled': 'Cancel this booking?'
+        };
+
+        if (confirm(messages[status])) {
+            setStatusAndSubmit(status);
+        }
+    }
+
+    function updateStartAtAndSubmit() {
+        updateStartAt();
+        document.querySelector('form').submit();
+    }
+
+    function updateStartAt() {
+        const date = document.getElementById('booking-date').value;
+        const time = document.getElementById('booking-time').value;
+
+        if (date && time) {
+            const dateTime = new Date(date + 'T' + time + ':00');
+            document.getElementById('StartAt').value = dateTime.toISOString();
+        }
+    }
+
+    // Update StartAt when form submits
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const dateInput = document.getElementById('booking-date');
+        const timeInput = document.getElementById('booking-time');
+        const startAtInput = document.getElementById('StartAt');
+
+        // Set initial values from StartAt
+        @if (Model.StartAt.HasValue)
+        {
+                <text>
+                const startAtValue = '@Model.StartAt.Value.ToString("yyyy-MM-ddTHH:mm")';
+                if (startAtValue && startAtValue !== '') {
+                    const date = startAtValue.split('T')[0];
+                    const time = startAtValue.split('T')[1];
+
+                    if (dateInput) dateInput.value = date;
+                    if (timeInput) timeInput.value = time;
+                }
+                </text>
+        }
+
+        form?.addEventListener('submit', function(e) {
+            updateStartAt();
+        });
+
+        // Also update when date/time changes
+        dateInput?.addEventListener('change', updateStartAt);
+        timeInput?.addEventListener('change', updateStartAt);
+
+        // Set initial StartAt value
+        updateStartAt();
+    });
+</script>
