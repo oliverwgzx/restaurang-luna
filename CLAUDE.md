@@ -24,6 +24,8 @@ Priorities: security, correctness, tests, readable code, clear README.
 - Money is `decimal`, never `double`.
 - Frontend: Tailwind v4 tokens from docs/03-designsystem.md only – no new colors or fonts.
   API calls only in `web/src/api/`.
+- Comments: 1–2 lines, explain why, not what. Prefer clear names over comments. Delete commented-out code.
+  Longer only for security decisions, unusual workarounds and XML docs on public API methods.
 - Commits: English, imperative mood ("Add capacity check to booking creation").
 
 ## Hard rules
