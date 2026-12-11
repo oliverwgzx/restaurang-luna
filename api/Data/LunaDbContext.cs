@@ -59,86 +59,53 @@ namespace Restaurang_luna.Data
               );
 
             modelBuilder.Entity<Menu>().HasData(
-            new Menu
-            {
-                MenuId = 1,
-                MenuItem = "Spaghetti Carbonara",
-                Price = 120,
-                Description = "Classic pasta with creamy egg sauce, pancetta, and parmesan.",
-                IsPopular = true,
-                PictureUrl = "https://vasterbottensost.com/wp-content/uploads/2025/03/carbonara.jpg"
-            },
+                new Menu
+                {
+                    MenuId = 1,
+                    MenuItem = "Carpaccio di manzo",
+                    Price = 195,
+                    Description = "Tunt skuren oxfilé, rucola, kapris och lagrad parmesan.",
+                    IsPopular = true
+                },
                 new Menu
                 {
                     MenuId = 2,
-                    MenuItem = "Penne Arrabbiata",
-                    Price = 100,
-                    Description = "Spicy tomato sauce with garlic, chili, and fresh parsley.",
-                    IsPopular = false,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3mx7DCimLIn1_B7a5JbY8SvzPT4jpahzeQ&s"
+                    MenuItem = "Burrata e radicchio",
+                    Price = 175,
+                    Description = "Krämig burrata, grillad radicchio, blodapelsin och pistage.",
+                    IsPopular = true
                 },
                 new Menu
                 {
                     MenuId = 3,
-                    MenuItem = "Fettuccine Alfredo",
-                    Price = 140,
-                    Description = "Rich butter and parmesan sauce with silky fettuccine pasta.",
-                    IsPopular = true,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpfJYxux157r0GogK-XhDhxjnTvmQYVgaPUg&s"
+                    MenuItem = "Risotto al tartufo",
+                    Price = 285,
+                    Description = "Carnaroliris, svart tryffel, brynt smör och parmesan.",
+                    IsPopular = true
                 },
                 new Menu
                 {
                     MenuId = 4,
-                    MenuItem = "Lasagna Bolognese",
-                    Price = 160,
-                    Description = "Layered pasta with beef ragù, béchamel, and parmesan.",
-                    IsPopular = true,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkkjn3cMbzsNByc3-WkOob9H0c3ioINWgE5g&s"
+                    MenuItem = "Ravioli all'aragosta",
+                    Price = 325,
+                    Description = "Handgjord pasta fylld med hummer, saffran och basilika.",
+                    IsPopular = true
                 },
                 new Menu
                 {
                     MenuId = 5,
-                    MenuItem = "Margherita Pizza",
-                    Price = 110,
-                    Description = "Wood-fired pizza with tomato, mozzarella, and fresh basil.",
-                    IsPopular = true,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpBDIHxbtMe_C5SJhO2AujarCzMCKXQpO6Qw&s"
+                    MenuItem = "Ossobuco alla milanese",
+                    Price = 365,
+                    Description = "Långkokt kalvlägg, saffransrisotto och gremolata.",
+                    IsPopular = true
                 },
                 new Menu
                 {
                     MenuId = 6,
-                    MenuItem = "Red Wine (Glass)",
-                    Price = 75,
-                    Description = "Full-bodied Italian red wine, served by the glass.",
-                    IsPopular = false,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLeLeVxyjldu8sSuMuPdL3EgzMT8Y68uWECg&s"
-                },
-                new Menu
-                {
-                    MenuId = 7,
-                    MenuItem = "White Wine (Glass)",
-                    Price = 75,
-                    Description = "Crisp Italian white wine, served chilled by the glass.",
-                    IsPopular = false,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiRqs99I_sHPJ6eWHmEKrMYo66ZWYNLDNnqg&s"
-                },
-                new Menu
-                {
-                    MenuId = 8,
-                    MenuItem = "Espresso",
-                    Price = 40,
-                    Description = "Strong Italian coffee served in a small cup.",
-                    IsPopular = true,
-                    PictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqpOw-kv9-J1OzjJICx_KZEU-KhhLYfYKF1w&s"
-                },
-                new Menu
-                {
-                    MenuId = 9,
-                    MenuItem = "Tiramisu",
-                    Price = 90,
-                    Description = "Classic Italian dessert with mascarpone and espresso.",
-                    IsPopular = true,
-                    PictureUrl = "https://staticcookist.akamaized.net/wp-content/uploads/sites/22/2024/09/THUMB-VIDEO-2_rev1-56.jpeg"
+                    MenuItem = "Tiramisù",
+                    Price = 135,
+                    Description = "Mascarpone, espresso och mörk choklad.",
+                    IsPopular = true
                 }
             );
 
