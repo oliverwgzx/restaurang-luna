@@ -1,60 +1,56 @@
-import { createContext, useContext, useMemo, useState, useCallback } from "react";
+import { useCallback, useMemo, useState } from 'react'
+import { BookingContext } from './useBooking'
 
+const noSelection = { slots: [], slotIndex: -1, tableId: '' }
 
-const BookingContext = createContext(null);
-
-export function BookingProvider({ children }) {
-  const [state, setState] = useState({
-    date: '',
-    guests: 1,
-    slots: [],         // from availability
-    slotIndex: -1,     // which slot is picked
-    tableId: '',       // user-picked table id (string or number)
-    name: '',
-    phone: '',
-    email: '',
-    notes: '',
-  });
-
-  const set = useCallback((key, val) => {
-    setState(s => ({ ...s, [key]: val }));
-  }, []);
-
-  const setSlots = useCallback((list) => {
-    setState(s => ({ ...s, slots: list }));
-  }, []);
-
-  const toPayload = useCallback(() => {
-    const { slots, slotIndex, tableId, guests, name, phone, email, notes } = state;
-    const slot = slots?.[slotIndex];
-    if (!slot || !tableId || !guests || !name) return null;
-
-    // ensure numeric tableId
-    const numericTableId = typeof tableId === 'string' ? parseInt(tableId, 10) : tableId;
-
-    return {
-      startAt: (slot.startAt), 
-      guestAmount: guests,
-      tableId: numericTableId,
-      snapshotName: name,
-      snapshotPhone: phone || '',
-      snapshotEmail: email || '',
-      snapshotNotes: notes || '',
-    };
-  }, [state]);
-
-  const value = useMemo(() => ({
-    ...state,
-    set,
-    setSlots,
-    toPayload,
-  }), [state, set, setSlots, toPayload]);
-
-  return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;
+const initialState = {
+  date: '',
+  guests: 2,
+  name: '',
+  phone: '',
+  email: '',
+  notes: '',
+  ...noSelection,
 }
 
-export const useBooking = () => {
-  const ctx = useContext(BookingContext);
-  if (!ctx) throw new Error('useBooking must be used within BookingProvider');
-  return ctx;
-};
+export function BookingProvider({ children }) {
+  const [state, setState] = useState(initialState)
+
+  const set = useCallback((key, value) => {
+    // Times and tables belong to one date and party size.
+    const clears = key === 'date' || key === 'guests'
+    setState((s) => ({ ...s, ...(clears && noSelection), [key]: value }))
+  }, [])
+
+  const loadSlots = useCallback((slots) => {
+    setState((s) => {
+      const stillFree = slots[s.slotIndex]?.freeTables?.some((t) => t.tableId === s.tableId)
+      return stillFree ? { ...s, slots } : { ...s, ...noSelection, slots }
+    })
+  }, [])
+
+  const reset = useCallback(() => setState(initialState), [])
+
+  const toPayload = useCallback(() => {
+    const slot = state.slots[state.slotIndex]
+    const name = state.name.trim()
+    if (!slot || !state.tableId || !name) return null
+
+    return {
+      startAt: slot.startAt,
+      guestAmount: state.guests,
+      tableId: state.tableId,
+      snapshotName: name,
+      snapshotPhone: state.phone.trim(),
+      snapshotEmail: state.email.trim(),
+      snapshotNotes: state.notes.trim(),
+    }
+  }, [state])
+
+  const value = useMemo(
+    () => ({ ...state, set, loadSlots, reset, toPayload }),
+    [state, set, loadSlots, reset, toPayload],
+  )
+
+  return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>
+}

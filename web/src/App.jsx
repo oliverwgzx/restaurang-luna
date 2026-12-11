@@ -1,17 +1,22 @@
-import { useState } from 'react'
 import { BookingProvider } from './context/BookingContext'
-import BookingFull from './api/components/BookingFull'
-import './App.css'
+import Navigation from './components/Navigation'
+import Hero from './components/Hero'
+import Menu from './components/Menu'
+import Booking from './components/booking/Booking'
+import Footer from './components/Footer'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <BookingProvider>
-      <BookingFull />
-    </BookingProvider>
-
-  );
+    <>
+      <Navigation />
+      <main>
+        <Hero />
+        <Menu />
+        <BookingProvider>
+          <Booking />
+        </BookingProvider>
+      </main>
+      <Footer />
+    </>
+  )
 }
-
-export default App
