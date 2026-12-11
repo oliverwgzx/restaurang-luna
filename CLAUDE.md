@@ -30,5 +30,6 @@ Priorities: security, correctness, tests, readable code, clear README.
 - NEVER put secrets in code, appsettings or commits. JWT key lives in `dotnet user-secrets` (api/).
   `"Key": ""` in appsettings is intentional.
 - Do not weaken [Authorize] on any endpoint without saying so explicitly.
+- Never commit or push directly to `main`. Use a feature branch and open a pull request.
 - Run build (and tests if present) before declaring a task done.
 - After each task, briefly explain what changed and why.
