@@ -1,0 +1,11 @@
+# Private notes
+/docs/01-projektplan.md
+/docs/02-kodbas-kontext.md
+
+# Personal Claude Code settings
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/worktrees/
+
+# Visual Studio
+.vs/
