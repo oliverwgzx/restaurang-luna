@@ -7,7 +7,12 @@ namespace RestaurangLunaMvc.ViewModel.Booking
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum BookingStatus { Confirmed, CheckedIn, Completed, NoShow, Cancelled }
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum BookingBucket { Previous, Future, All }
+    public enum BookingBucket
+    {
+        [Display(Name = "Tidigare")] Previous,
+        [Display(Name = "Kommande")] Future,
+        [Display(Name = "Alla")] All
+    }
     public class GetBookingListVm
     {
         [Required(ErrorMessage = "Booking id is required")]

@@ -1,46 +1,43 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using RestaurangLunaMvc.Models;
+﻿using Microsoft.AspNetCore.Mvc;
 using RestaurangLunaMvc.ViewModel.Booking;
 using RestaurangLunaMvc.ViewModel.Table;
-using System;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 
 namespace RestaurangLunaMvc.Controllers
 {
     public class BookingController : Controller
     {
         private readonly HttpClient _httpClient;
+        private readonly ILogger<BookingController> _logger;
 
-        public BookingController(IHttpClientFactory clientFactory)
+        public BookingController(IHttpClientFactory clientFactory, ILogger<BookingController> logger)
         {
             _httpClient = clientFactory.CreateClient("LunaApi");
+            _logger = logger;
         }
-        // GET: BookingController
-        public async Task<IActionResult> Index(ViewModel.Booking.BookingBucket bucket, CancellationToken ct = default)
+
+        public async Task<IActionResult> Index(BookingBucket bucket = BookingBucket.Future, CancellationToken ct = default)
         {
             var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             opts.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 
-            var bookings = await _httpClient.GetFromJsonAsync<List<GetBookingListVm>>($"Booking?bucket={bucket}",opts, ct);
-
-            var vm = new BookingPageVm { Bucket = bucket, Bookings = bookings ?? new List<GetBookingListVm>() };
+            var vm = new BookingPageVm { Bucket = bucket };
+            try
+            {
+                var bookings = await _httpClient.GetFromJsonAsync<List<GetBookingListVm>>($"Booking?bucket={bucket}", opts, ct);
+                vm.Bookings = bookings ?? new List<GetBookingListVm>();
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not load bookings for bucket {Bucket}", bucket);
+                TempData["ErrorMessage"] = "Kunde inte hämta bokningarna. Försök igen om en stund.";
+            }
 
             return View(vm);
         }
 
-        // GET: BookingController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
-        // GET: BookingController/Create
-        public async Task<ActionResult> Create()
+        public async Task<IActionResult> Create(CancellationToken ct)
         {
             var vm = new CreateBookingVm
             {
@@ -48,80 +45,50 @@ namespace RestaurangLunaMvc.Controllers
                 Duration = 120
             };
 
-            var tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table");
-
-            ViewBag.Tables = tables.Select(t => new GetTableListVm
-            {
-                TableId = t.TableId,
-                TableNr = t.TableNr,
-                Capacity = t.Capacity
-            }).ToList();
-
+            await LoadTablesAsync(ct);
             return View(vm);
         }
 
-        // POST: BookingController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(CreateBookingVm vm)
+        public async Task<IActionResult> Create(CreateBookingVm vm, CancellationToken ct)
         {
-            System.Diagnostics.Debug.WriteLine("=== BOOKING CREATION DEBUG ===");
-            System.Diagnostics.Debug.WriteLine($"StartAt: {vm.StartAt}");
-            System.Diagnostics.Debug.WriteLine($"TableId: {vm.TableId}");
-            System.Diagnostics.Debug.WriteLine($"Duration: {vm.Duration}");
-            System.Diagnostics.Debug.WriteLine($"GuestAmount: {vm.GuestAmount}");
-            System.Diagnostics.Debug.WriteLine($"SnapshotName: '{vm.SnapshotName}'");
-            System.Diagnostics.Debug.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
-
             if (!ModelState.IsValid)
             {
-                System.Diagnostics.Debug.WriteLine("=== VALIDATION ERRORS ===");
-                foreach (var error in ModelState)
+                await LoadTablesAsync(ct);
+                return View(vm);
+            }
+
+            ForwardAuthToken();
+
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync("Booking", vm, ct);
+                if (response.IsSuccessStatusCode)
                 {
-                    foreach (var errorMsg in error.Value.Errors)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"{error.Key}: {errorMsg.ErrorMessage}");
-                    }
+                    TempData["SuccessMessage"] = "Bokningen har skapats.";
+                    return RedirectToAction(nameof(Index), new { bucket = BookingBucket.Future });
                 }
 
-                ViewBag.Tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table") ?? new List<GetTableListVm>();
-                return View(vm);
+                _logger.LogWarning("API rejected new booking with status {StatusCode}", (int)response.StatusCode);
+                ModelState.AddModelError(string.Empty, await ToUserMessageAsync(response, "Bokningen kunde inte skapas. Kontrollera uppgifterna och försök igen."));
             }
-
-            System.Diagnostics.Debug.WriteLine("ModelState is valid, calling API...");
-
-            var authToken = Request.Cookies["AuthToken"];
-            if (!string.IsNullOrEmpty(authToken))
+            catch (HttpRequestException ex)
             {
-                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                _logger.LogError(ex, "Could not create booking");
+                ModelState.AddModelError(string.Empty, "Bokningen kunde inte skapas. Försök igen om en stund.");
             }
 
-            var response = await _httpClient.PostAsJsonAsync("Booking", vm);
-
-            System.Diagnostics.Debug.WriteLine($"API Response Status: {response.StatusCode}");
-
-            if (!response.IsSuccessStatusCode)
-            {
-                var errorContent = await response.Content.ReadAsStringAsync();
-                System.Diagnostics.Debug.WriteLine($"API Error Content: {errorContent}");
-
-                ModelState.AddModelError(string.Empty, $"Could not create new booking: {errorContent}");
-                ViewBag.Tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table") ?? new List<GetTableListVm>();
-                return View(vm);
-            }
-
-            System.Diagnostics.Debug.WriteLine("Booking created successfully, redirecting...");
-            return RedirectToAction("Index");
+            await LoadTablesAsync(ct);
+            return View(vm);
         }
 
-        // GET: BookingController/Edit/5
-        public async Task<IActionResult> Edit(Guid id)
+        public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
         {
-            var booking = await _httpClient.GetFromJsonAsync<GetBookingListVm>($"Booking/{id}");
-
+            var booking = await GetBookingAsync(id, ct);
             if (booking == null)
             {
-                return NotFound();
+                return RedirectToAction(nameof(Index));
             }
 
             var patchModel = new PatchBookingVm
@@ -134,179 +101,165 @@ namespace RestaurangLunaMvc.Controllers
                 CustomerId = booking.CustomerId,
                 Status = booking.Status
             };
-            await LoadAllTables();
+
+            await LoadTablesAsync(ct);
             return View(patchModel);
         }
 
-        // POST: BookingController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Guid id, PatchBookingVm model)
+        public async Task<IActionResult> Edit(Guid id, PatchBookingVm model, CancellationToken ct)
         {
-
-
-            Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
             if (!ModelState.IsValid)
             {
-                foreach (var error in ModelState)
-                {
-                    Console.WriteLine($"  {error.Key}: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
-                }
-                await LoadAllTables();
+                await LoadTablesAsync(ct);
                 return View(model);
             }
 
-            Console.WriteLine($"StartAt value: {model.StartAt}");
             if (model.StartAt.HasValue && model.StartAt.Value <= DateTimeOffset.Now)
             {
-                ModelState.AddModelError("", "Booking cannot be in the past");
-                await LoadAllTables();
+                ModelState.AddModelError(string.Empty, "Bokningen kan inte ligga bakåt i tiden.");
+                await LoadTablesAsync(ct);
                 return View(model);
             }
 
             if (model.StartAt.HasValue)
             {
-                var hour = model.StartAt.Value.Hour;
-                Console.WriteLine($"StartAt hour: {hour}");
                 var allowedHours = new[] { 16, 18, 20, 22 };
-                if (!allowedHours.Contains(hour) || model.StartAt.Value.Minute != 0)
+                if (!allowedHours.Contains(model.StartAt.Value.Hour) || model.StartAt.Value.Minute != 0)
                 {
-                    ModelState.AddModelError("", "Please select 16:00, 18:00, 20:00, or 22:00");
-                    await LoadAllTables();
+                    ModelState.AddModelError(string.Empty, "Välj 16:00, 18:00, 20:00 eller 22:00.");
+                    await LoadTablesAsync(ct);
                     return View(model);
                 }
             }
 
+            ForwardAuthToken();
+
             try
             {
-                var authToken = Request.Cookies["AuthToken"];
-                if (!string.IsNullOrEmpty(authToken))
-                {
-                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
-                }   
-                var response = await _httpClient.PatchAsJsonAsync($"Booking/{id}", model);
-
+                var response = await _httpClient.PatchAsJsonAsync($"Booking/{id}", model, ct);
                 if (response.IsSuccessStatusCode)
                 {
-                    TempData["SuccessMessage"] = "Booking updated successfully";
-                    return RedirectToAction("Index");
+                    TempData["SuccessMessage"] = "Bokningen har uppdaterats.";
+                    return RedirectToAction(nameof(Index), new { bucket = BookingBucket.Future });
+                }
+
+                _logger.LogWarning("API rejected update of booking {BookingId} with status {StatusCode}", id, (int)response.StatusCode);
+                ModelState.AddModelError(string.Empty, await ToUserMessageAsync(response, "Bokningen kunde inte uppdateras. Kontrollera uppgifterna och försök igen."));
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not update booking {BookingId}", id);
+                ModelState.AddModelError(string.Empty, "Bokningen kunde inte uppdateras. Försök igen om en stund.");
+            }
+
+            await LoadTablesAsync(ct);
+            return View(model);
+        }
+
+        public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+        {
+            ForwardAuthToken();
+
+            var booking = await GetBookingAsync(id, ct);
+            if (booking == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(booking);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirm(Guid id, CancellationToken ct)
+        {
+            ForwardAuthToken();
+
+            try
+            {
+                var response = await _httpClient.DeleteAsync($"Booking/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = "Bokningen har tagits bort.";
                 }
                 else
                 {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-
-
-                    string userMessage;
-                    if (errorContent.Contains("capacity"))
-                    {
-
-                        userMessage = "The selected table doesn't have enough capacity for the number of guests. Please choose a larger table or reduce the guest count.";
-                    }
-                    else if (errorContent.Contains("already booked") || errorContent.Contains("conflict"))
-                    {
-                        userMessage = "This table is already booked at the selected time. Please choose a different table or time slot.";
-                    }
-                    else
-                    {
-                        userMessage = "Unable to update booking. Please check your selections and try again.";
-                    }
-
-                    ModelState.AddModelError("", userMessage);
-                    await LoadAllTables();
-                    return View(model);
+                    _logger.LogWarning("API rejected deletion of booking {BookingId} with status {StatusCode}", id, (int)response.StatusCode);
+                    TempData["ErrorMessage"] = "Bokningen kunde inte tas bort.";
                 }
             }
             catch (HttpRequestException ex)
             {
-                ModelState.AddModelError("", $"Network error: {ex.Message}");
-                await LoadAllTables();
-                return View(model);
+                _logger.LogError(ex, "Could not delete booking {BookingId}", id);
+                TempData["ErrorMessage"] = "Bokningen kunde inte tas bort. Försök igen om en stund.";
             }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError("", $"Unexpected error: {ex.Message}");
-                await LoadAllTables();
-                return View(model);
-            }
+
+            return RedirectToAction(nameof(Index), new { bucket = BookingBucket.Future });
         }
-        private async Task LoadAllTables()
+
+        /// <summary>Returns the booking, or null after setting an error message for the list page.</summary>
+        private async Task<GetBookingListVm?> GetBookingAsync(Guid id, CancellationToken ct)
         {
             try
             {
-
-                var response = await _httpClient.GetAsync("Table");
-
-                if (response.IsSuccessStatusCode)
+                var booking = await _httpClient.GetFromJsonAsync<GetBookingListVm>($"Booking/{id}", ct);
+                if (booking != null)
                 {
-                    var jsonContent = await response.Content.ReadAsStringAsync();
-
-                    var allTables = await response.Content.ReadFromJsonAsync<List<GetTableListVm>>();;
-
-                    ViewBag.AllTables = allTables ?? new List<GetTableListVm>();
-                }
-                else
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    ViewBag.AllTables = new List<GetTableListVm>();
+                    return booking;
                 }
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                ViewBag.AllTables = new List<GetTableListVm>();
+                _logger.LogError(ex, "Could not load booking {BookingId}", id);
             }
+
+            TempData["ErrorMessage"] = "Bokningen kunde inte hittas.";
+            return null;
         }
 
-        // GET: BookingController/Delete/5
-        public async Task<ActionResult> Delete(Guid id)
+        private async Task LoadTablesAsync(CancellationToken ct)
         {
             try
             {
-                var authToken = Request.Cookies["AuthToken"];
-                if (!string.IsNullOrEmpty(authToken))
-                {
-                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
-                }
-
-                var booking = await _httpClient.GetFromJsonAsync<GetBookingListVm>($"Booking/{id}");
-
-                if (booking == null)
-                {
-                    return NotFound();
-                }
-
-                return View(booking);
+                var tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table", ct);
+                ViewBag.Tables = tables ?? new List<GetTableListVm>();
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                TempData["ErrorMessage"] = $"Error retrieving menu item: {ex.Message}";
-                return View("Index");
+                _logger.LogError(ex, "Could not load tables");
+                ViewBag.Tables = new List<GetTableListVm>();
             }
+
+            ViewBag.AllTables = ViewBag.Tables;
         }
 
-        // POST: BookingController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> DeleteConfirm(Guid id)
+        // Shows a specific reason for the two errors staff can fix themselves; the raw API text is never shown.
+        private static async Task<string> ToUserMessageAsync(HttpResponseMessage response, string fallback)
         {
-            try
+            var body = await response.Content.ReadAsStringAsync();
+            if (body.Contains("capacity", StringComparison.OrdinalIgnoreCase))
             {
-                var response = await _httpClient.DeleteAsync($"Booking/{id}");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    TempData["SuccessMessage"] = "Booking deleted successfully!";
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = "Failed to delete booking";
-                }
+                return "Bordet har inte plats för så många gäster. Välj ett större bord eller färre gäster.";
             }
-            catch (Exception ex)
+            if (body.Contains("already booked", StringComparison.OrdinalIgnoreCase)
+                || body.Contains("conflict", StringComparison.OrdinalIgnoreCase)
+                || response.StatusCode == System.Net.HttpStatusCode.Conflict)
             {
-                TempData["ErrorMessage"] = $"Error deleting menu item: {ex.Message}";
+                return "Bordet är redan bokat den tiden. Välj ett annat bord eller en annan tid.";
             }
+            return fallback;
+        }
 
-            return View("Index");
+        // Token forwarding is unchanged here; it is replaced in the security fix for the shared cookie jar.
+        private void ForwardAuthToken()
+        {
+            var authToken = Request.Cookies["AuthToken"];
+            if (!string.IsNullOrEmpty(authToken))
+            {
+                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+            }
         }
     }
 }

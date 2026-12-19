@@ -4,18 +4,26 @@ namespace RestaurangLunaMvc.ViewModel.Menu
 {
     public class CreateMenuItemVM
     {
-        [Required(ErrorMessage = "Item name is required")]
-        [StringLength(30)]
+        [Display(Name = "Namn")]
+        [Required(ErrorMessage = "Ange rättens namn.")]
+        [StringLength(30, ErrorMessage = "Namnet får vara högst {1} tecken.")]
         public string MenuItem { get; set; }
-        [Required(ErrorMessage = "Price is required")]
-        [Range(10, 1000)]
-        public double Price { get; set; }
-        [Required(ErrorMessage = "Please enter ingridents/description for dish")]
+
+        [Display(Name = "Pris (kr)")]
+        [Required(ErrorMessage = "Ange ett pris.")]
+        [Range(10, 1000, ErrorMessage = "Priset måste vara mellan {1} och {2} kr.")]
+        public double? Price { get; set; }
+
+        [Display(Name = "Beskrivning")]
+        [Required(ErrorMessage = "Beskriv rätten, t.ex. ingredienser.")]
         public string Description { get; set; }
-        [Required(ErrorMessage = "Please select if dish is popular or not")]
+
+        [Display(Name = "Populär rätt")]
         public bool IsPopular { get; set; }
-        [Required(ErrorMessage = "Please enter a valid picture URL")]
-        [Url]
+
+        [Display(Name = "Bild-URL")]
+        [Required(ErrorMessage = "Ange en länk till en bild.")]
+        [Url(ErrorMessage = "Ange en giltig länk som börjar med https://.")]
         public string PictureUrl { get; set; }
     }
 }

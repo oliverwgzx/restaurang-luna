@@ -1,63 +1,80 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RestaurangLunaMvc.ViewModel.Menu;
-using System.Net.Http.Json;
-using System.Text;
-using System.Web.Helpers;
-using System.Text.Json;
 
 namespace RestaurangLunaMvc.Controllers
 {
     public class MenuController : Controller
     {
         private readonly HttpClient _httpClient;
-        public MenuController(IHttpClientFactory clientFactory)
+        private readonly ILogger<MenuController> _logger;
+
+        public MenuController(IHttpClientFactory clientFactory, ILogger<MenuController> logger)
         {
             _httpClient = clientFactory.CreateClient("LunaApi");
+            _logger = logger;
         }
-        [HttpGet]
-        public async Task<IActionResult> Index()
-        {
-            var menuItems = await _httpClient.GetFromJsonAsync<List<GetMenuListVm>>("Menu");
 
-            return View("Index", menuItems);
+        [HttpGet]
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            try
+            {
+                var menuItems = await _httpClient.GetFromJsonAsync<List<GetMenuListVm>>("Menu", ct);
+                return View(menuItems ?? new List<GetMenuListVm>());
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not load the menu from the API");
+                TempData["ErrorMessage"] = "Kunde inte hämta menyn. Försök igen om en stund.";
+                ViewData["LoadFailed"] = true;
+                return View(new List<GetMenuListVm>());
+            }
         }
-        public async Task<IActionResult> Create()
+
+        [HttpGet]
+        public IActionResult Create()
         {
             return View(new CreateMenuItemVM());
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(CreateMenuItemVM vm)
+        public async Task<IActionResult> Create(CreateMenuItemVM vm, CancellationToken ct)
         {
             if (!ModelState.IsValid)
             {
                 return View(vm);
             }
 
-            var authToken = Request.Cookies["AuthToken"];
-            if (!string.IsNullOrEmpty(authToken))
+            ForwardAuthToken();
+
+            try
             {
-                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                var response = await _httpClient.PostAsJsonAsync("Menu", vm, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = $"{vm.MenuItem} har lagts till på menyn.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                _logger.LogWarning("API rejected new menu item with status {StatusCode}", (int)response.StatusCode);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not create menu item");
             }
 
-            var resposne = await _httpClient.PostAsJsonAsync("Menu", vm);
-
-            if (!resposne.IsSuccessStatusCode)
-            {
-                ModelState.AddModelError(string.Empty, "Could not create menu item");
-                return View(vm);
-            }
-
-            return RedirectToAction("Index");
+            ModelState.AddModelError(string.Empty, "Rätten kunde inte sparas. Försök igen om en stund.");
+            return View(vm);
         }
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
-        {
-            var menuItem = await _httpClient.GetFromJsonAsync<GetMenuListVm>(($"Menu/{id}"));
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var menuItem = await GetMenuItemAsync(id, ct);
             if (menuItem == null)
             {
-                return NotFound();
+                return RedirectToAction(nameof(Index));
             }
 
             var patchModel = new PatchMenuItemVm
@@ -71,10 +88,11 @@ namespace RestaurangLunaMvc.Controllers
             };
 
             return View(patchModel);
-
         }
+
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, PatchMenuItemVm model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, PatchMenuItemVm model, CancellationToken ct)
         {
             if (id != model.MenuId)
             {
@@ -86,83 +104,94 @@ namespace RestaurangLunaMvc.Controllers
                 return View(model);
             }
 
+            ForwardAuthToken();
+
             try
             {
-                var authToken = Request.Cookies["AuthToken"];
-                if (!string.IsNullOrEmpty(authToken))
-                {
-                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
-                }
-
-                var response = await _httpClient.PatchAsJsonAsync($"Menu/{id}", model);
-
+                var response = await _httpClient.PatchAsJsonAsync($"Menu/{id}", model, ct);
                 if (response.IsSuccessStatusCode)
                 {
-                    TempData["SuccessMessage"] = "Menu item was updated successfully";
+                    TempData["SuccessMessage"] = $"{model.MenuItem} har uppdaterats.";
                     return RedirectToAction(nameof(Index));
                 }
-                else
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    ModelState.AddModelError("", $"Faild to update menu item: {errorContent}");
 
-                    return View(model);
-                }
+                _logger.LogWarning("API rejected update of menu item {MenuId} with status {StatusCode}", id, (int)response.StatusCode);
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                ModelState.AddModelError("", $"Could not update menu: {ex.Message}");
-                return View(model);
+                _logger.LogError(ex, "Could not update menu item {MenuId}", id);
             }
+
+            ModelState.AddModelError(string.Empty, "Ändringarna kunde inte sparas. Försök igen om en stund.");
+            return View(model);
         }
+
         [HttpGet]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
-            try
+            var menuItem = await GetMenuItemAsync(id, ct);
+            if (menuItem == null)
             {
-                var menuItem = await _httpClient.GetFromJsonAsync<GetMenuListVm>($"Menu/{id}");
-
-                if (menuItem == null)
-                {
-                    return NotFound();
-                }
-
-                return View(menuItem);
-            }
-            catch (Exception ex)
-            {
-                TempData["ErrorMessage"] = $"Error retrieving menu item: {ex.Message}";
                 return RedirectToAction(nameof(Index));
             }
+
+            return View(menuItem);
         }
+
         [HttpPost]
-        public async Task<IActionResult> DeleteConfirm(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirm(int id, CancellationToken ct)
+        {
+            ForwardAuthToken();
+
+            try
+            {
+                var response = await _httpClient.DeleteAsync($"Menu/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = "Rätten har tagits bort.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                _logger.LogWarning("API rejected deletion of menu item {MenuId} with status {StatusCode}", id, (int)response.StatusCode);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not delete menu item {MenuId}", id);
+            }
+
+            TempData["ErrorMessage"] = "Rätten kunde inte tas bort. Försök igen om en stund.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>Returns the dish, or null after setting an error message for the menu page.</summary>
+        private async Task<GetMenuListVm?> GetMenuItemAsync(int id, CancellationToken ct)
         {
             try
             {
-                var authToken = Request.Cookies["AuthToken"];
-                if (!string.IsNullOrEmpty(authToken))
+                var menuItem = await _httpClient.GetFromJsonAsync<GetMenuListVm>($"Menu/{id}", ct);
+                if (menuItem != null)
                 {
-                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
-                }
-
-                var response = await _httpClient.DeleteAsync($"Menu/{id}");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    TempData["SuccessMessage"] = "Menu item deleted successfully!";
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = "Failed to delete menu item.";
+                    return menuItem;
                 }
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting menu item: {ex.Message}";
+                _logger.LogError(ex, "Could not load menu item {MenuId}", id);
             }
 
-            return RedirectToAction(nameof(Index));
+            TempData["ErrorMessage"] = "Rätten kunde inte hittas.";
+            return null;
+        }
+
+        // Token forwarding is unchanged here; it is replaced in the security fix for the shared cookie jar.
+        private void ForwardAuthToken()
+        {
+            var authToken = Request.Cookies["AuthToken"];
+            if (!string.IsNullOrEmpty(authToken))
+            {
+                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+            }
         }
     }
 }

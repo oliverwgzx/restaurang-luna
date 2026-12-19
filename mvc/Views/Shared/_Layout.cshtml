@@ -1,105 +1,82 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var isLoggedIn = Context.Request.Cookies.ContainsKey("AuthToken");
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string? AriaCurrent(string controller, string? action = null) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+        && (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase))
+            ? "page"
+            : null;
+}
+<!DOCTYPE html>
+<html lang="sv">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - RestaurangLunaMvc</title>
+    <title>@ViewData["Title"] – Luna admin</title>
+    <link rel="icon" type="image/svg+xml" href="~/luna.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    @* Bootstrap Icons is still used by the booking and table pages, which are not redesigned yet. *@
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RestaurangLunaMvc.styles.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css">
 </head>
-<body  style="min-height:100vh;
-  background: linear-gradient(135deg, #f8f5e1 0%, #efe5cf 55%, #c44536 120%);
-  background-attachment: fixed;">
+<body>
+    <a class="luna-skip" href="#main">Hoppa till innehåll</a>
+
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: linear-gradient(135deg, #2d5016, #4a7c59);">
+        <nav class="navbar navbar-expand-lg luna-header" aria-label="Adminmeny">
             <div class="container">
-                <a class="navbar-brand fw-bold text-warning" asp-area="" asp-controller="Home" asp-action="Index">
-                    🌙 Restaurang Luna
+                <a class="luna-brand me-5" asp-controller="Auth" asp-action="@(isLoggedIn ? "Home" : "Index")">
+                    <img src="~/luna.svg" alt="" width="22" height="22" />
+                    <span>Luna</span>
+                    <span class="luna-eyebrow">Admin</span>
                 </a>
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav"
+                        aria-controls="adminNav" aria-expanded="false" aria-label="Visa meny">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Menu" asp-action="Index">Menu</a>
-                        </li>
-
-                        @if (Context.Request.Cookies.ContainsKey("AuthToken"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Booking" asp-action="Index">Bookings</a>
-                            </li>
-                        }
-                    </ul>
-
-                    <ul class="navbar-nav">
-                        @if (Context.Request.Cookies.ContainsKey("AuthToken"))
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle"></i> Account
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Booking" asp-action="Index">
-                                            <i class="bi bi-calendar-check"></i> Bookings
-                                        </a>
-                                    </li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Auth" asp-action="Home">
-                                            <i class="bi bi-calendar-check"></i> Admin View
-                                        </a>
-                                    </li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline w-100">
-                                            <button type="submit" class="dropdown-item text-danger">
-                                                <i class="bi bi-box-arrow-right"></i> Logout
-                                            </button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link btn btn-outline-warning rounded-pill px-3 ms-2" asp-area="" asp-controller="Auth" asp-action="Index">
-                                    <i class="bi bi-box-arrow-in-right"></i> Login
-                                </a>
-                            </li>
-                        }
-                    </ul>
+                <div class="collapse navbar-collapse" id="adminNav">
+                    @if (isLoggedIn)
+                    {
+                        <div class="me-auto">
+                            <a class="luna-nav-link" asp-controller="Auth" asp-action="Home" aria-current="@AriaCurrent("Auth", "Home")">Översikt</a>
+                            <a class="luna-nav-link" asp-controller="Booking" asp-action="Index" aria-current="@AriaCurrent("Booking")">Bokningar</a>
+                            <a class="luna-nav-link" asp-controller="Menu" asp-action="Index" aria-current="@AriaCurrent("Menu")">Meny</a>
+                            <a class="luna-nav-link" asp-controller="Table" asp-action="Index" aria-current="@AriaCurrent("Table")">Bord</a>
+                        </div>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="my-3 my-lg-0">
+                            <button type="submit" class="luna-btn luna-btn--on-ink">Logga ut</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="ms-auto">
+                            <a class="luna-nav-link me-0" asp-controller="Auth" asp-action="Index" aria-current="@AriaCurrent("Auth", "Index")">Logga in</a>
+                        </div>
+                    }
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container my-4" style="min-height: calc(100vh - 160px);">
-        <div class="bg-white shadow rounded-4 p-4 p-lg-5 text-center">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-    </div>
+    <main id="main" class="container luna-main">
+        <partial name="_StatusMessages" />
+        @RenderBody()
+    </main>
 
-    <footer class="bg-transparent border-0">
+    <footer class="luna-footer">
         <div class="container">
-            <div class="bg-white shadow-sm rounded-4 py-3 px-4 my-3 text-muted">
-            &copy; 2025 - RestaurangLunaMvc - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-            </div>
+            <span class="luna-eyebrow">Restaurang Luna · Admin</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
