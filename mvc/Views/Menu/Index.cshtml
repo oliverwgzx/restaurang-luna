@@ -1,33 +1,46 @@
 ﻿@model IEnumerable<RestaurangLunaMvc.ViewModel.Menu.GetMenuListVm>
 @{
-    ViewData["Title"] = "Menu";
+    ViewData["Title"] = "Meny";
+    var isLoggedIn = Context.Request.Cookies.ContainsKey("AuthToken");
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="mb-0">Menu</h1>
-        @if (Context.Request.Cookies.ContainsKey("AuthToken"))
-        {
-            <a class="btn btn-primary" asp-area="" asp-controller="Menu" asp-action="Create">
-                <i class="bi bi-plus-circle me-1"></i>
-                <span class="d-none d-sm-inline">Add new item</span>
-                <span class="d-sm-none">Add</span>
-            </a>
-        }
+<div class="luna-page-head">
+    <div>
+        <p class="luna-eyebrow mb-2">Admin</p>
+        <h1>Meny</h1>
     </div>
+    @if (isLoggedIn)
+    {
+        <a class="luna-btn luna-btn--solid" asp-action="Create">Lägg till rätt</a>
+    }
+</div>
 
-    <div class="d-none d-lg-block">
-        <table class="table table-striped table-hover">
-            <thead class="table-dark">
+@if (ViewData["LoadFailed"] is true)
+{
+    @* The error message comes from the layout's status partial. *@
+}
+else if (!Model.Any())
+{
+    <p>Inga rätter ännu.</p>
+    @if (isLoggedIn)
+    {
+        <a class="luna-link" asp-action="Create">Lägg till den första rätten</a>
+    }
+}
+else
+{
+    <div class="table-responsive">
+        <table class="luna-table">
+            <caption class="visually-hidden">Rätter på menyn</caption>
+            <thead>
                 <tr>
-                    <th>Dishes</th>
-                    <th>@Html.DisplayNameFor(model => model.Price)</th>
-                    <th>@Html.DisplayNameFor(model => model.Description)</th>
-                    <th>Popular</th>
-                    <th>Image</th>
-                    @if (Context.Request.Cookies.ContainsKey("AuthToken"))
+                    <th scope="col">Bild</th>
+                    <th scope="col">Rätt</th>
+                    <th scope="col">Populär</th>
+                    <th scope="col" class="luna-num">Pris</th>
+                    @if (isLoggedIn)
                     {
-                        <th>Actions</th>
+                        <th scope="col"><span class="visually-hidden">Åtgärder</span></th>
                     }
                 </tr>
             </thead>
@@ -35,24 +48,23 @@
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td class="fw-semibold">@item.MenuItem</td>
-                        <td>@item.Price.ToString("F2") SEK</td>
-                        <td>@item.Description</td>
                         <td>
-                            <input type="checkbox" checked="@item.IsPopular" disabled class="form-check-input" />
+                            @if (!string.IsNullOrEmpty(item.PictureUrl))
+                            {
+                                <img src="@item.PictureUrl" alt="" class="luna-thumb" loading="lazy" />
+                            }
                         </td>
                         <td>
-                            <img hidden="@string.IsNullOrEmpty(item.PictureUrl)" src="@item.PictureUrl" alt="Picture of @item.MenuItem" class="img-thumbnail" style="width:60px; height:60px; object-fit:cover" />
+                            <div class="luna-dish-name">@item.MenuItem</div>
+                            <p class="luna-dish-desc">@item.Description</p>
                         </td>
-                        @if (Context.Request.Cookies.ContainsKey("AuthToken"))
+                        <td class="luna-nowrap">@(item.IsPopular ? "Populär" : "–")</td>
+                        <td class="luna-num">@MenuFormat.Price(item.Price)</td>
+                        @if (isLoggedIn)
                         {
-                            <td>
-                                <a href="@Url.Action("Edit", new { id = item.MenuId })" class="btn btn-primary btn-sm me-1">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <a href="@Url.Action("Delete", new { id = item.MenuId })" class="btn btn-danger btn-sm">
-                                    <i class="bi bi-trash"></i>
-                                </a>
+                            <td class="luna-nowrap text-end">
+                                <a class="luna-link" asp-action="Edit" asp-route-id="@item.MenuId" aria-label="Redigera @item.MenuItem">Redigera</a>
+                                <a class="luna-link" asp-action="Delete" asp-route-id="@item.MenuId" aria-label="Ta bort @item.MenuItem">Ta bort</a>
                             </td>
                         }
                     </tr>
@@ -60,63 +72,4 @@
             </tbody>
         </table>
     </div>
-
-    <div class="d-lg-none">
-        <div class="row g-3">
-            @foreach (var item in Model)
-            {
-                <div class="col-12 col-md-6">
-                    <div class="card h-100 shadow-sm">
-                        <div class="row g-0 h-100">
-                            <div class="col-4">
-                                <img hidden="@string.IsNullOrEmpty(item.PictureUrl)" src="@item.PictureUrl" alt="Picture of @item.MenuItem" class="img-fluid h-100 rounded-start" style="object-fit:cover;" />
-                            </div>
-                            <div class="col-8">
-                                <div class="card-body d-flex flex-column h-100 p-2 p-md-3">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <h6 class="card-title mb-0 fw-bold fs-6 fs-md-5">@item.MenuItem</h6>
-                                        @if (item.IsPopular)
-                                        {
-                                            <span class="badge bg-warning text-dark">
-                                                <i class="bi bi-star-fill"></i>
-                                            </span>
-                                        }
-                                    </div>
-
-                                    <p class="card-text small text-muted mb-2 lh-sm">@item.Description</p>
-
-                                    <div class="mt-auto">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="fw-bold text-primary fs-6">@item.Price.ToString("F2") SEK</span>
-
-                                            @if (Context.Request.Cookies.ContainsKey("AuthToken"))
-                                            {
-                                                <div class="btn-group btn-group-sm">
-                                                    <a href="@Url.Action("Edit", new { id = item.MenuId })" class="btn btn-outline-primary btn-sm">
-                                                        <i class="bi bi-pencil"></i>
-                                                    </a>
-                                                    <a href="@Url.Action("Delete", new { id = item.MenuId })" class="btn btn-outline-danger btn-sm">
-                                                        <i class="bi bi-trash"></i>
-                                                    </a>
-                                                </div>
-                                            }
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-    </div>
-
-    @if (!Model.Any())
-    {
-        <div class="text-center py-5">
-            <i class="bi bi-clipboard-x display-1 text-muted"></i>
-            <h3 class="text-muted mt-3">No menu items found</h3>
-            <p class="text-muted">Add some delicious dishes to get started!</p>
-        </div>
-    }
-</div>
+}

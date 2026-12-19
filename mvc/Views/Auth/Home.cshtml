@@ -1,66 +1,45 @@
 ﻿@{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Översikt";
 }
 
-<div class="container mt-4">
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">View Bookings</h5>
-                    <p class="card-text">See a list of all bookings in the system.</p>
-                    <a asp-controller="Booking" asp-action="Index" class="btn btn-primary mt-auto">
-                        Go to Bookings
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">Create Booking</h5>
-                    <p class="card-text">Add a new booking quickly and easily.</p>
-                    <a asp-controller="Booking" asp-action="Create" class="btn btn-success mt-auto">
-                        Create Booking
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">Edit Bookings</h5>
-                    <p class="card-text">Update or modify existing bookings.</p>
-                    <a asp-controller="Booking" asp-action="Index" class="btn btn-warning mt-auto">
-                        Edit Booking
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">Edit Menu</h5>
-                    <p class="card-text">Update or modify existing Menu items.</p>
-                    <a asp-controller="Menu" asp-action="Index" class="btn btn-warning mt-auto">
-                        Edit Menu
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">Go to tables</h5>
-                    <p class="card-text">Got to list of Tables </p>
-                    <a asp-controller="Table" asp-action="Index" class="btn btn-primary mt-auto">
-                        Go to Tables
-                    </a>
-                </div>
-            </div>
-        </div>
+<div class="luna-page-head">
+    <div>
+        <p class="luna-eyebrow mb-2">Admin</p>
+        <h1>Översikt</h1>
     </div>
+</div>
+
+<div class="luna-overview">
+    <section class="luna-overview-row" aria-labelledby="overview-bookings">
+        <div>
+            <h2 id="overview-bookings">Bokningar</h2>
+            <p class="luna-muted">Se kommande och tidigare bokningar, ändra tid, bord eller status.</p>
+        </div>
+        <div class="luna-overview-actions">
+            <a class="luna-btn" asp-controller="Booking" asp-action="Index" asp-route-bucket="Future">Visa bokningar</a>
+            <a class="luna-btn" asp-controller="Booking" asp-action="Create">Ny bokning</a>
+        </div>
+    </section>
+
+    <section class="luna-overview-row" aria-labelledby="overview-menu">
+        <div>
+            <h2 id="overview-menu">Meny</h2>
+            <p class="luna-muted">Lägg till rätter, ändra priser och välj vilka som visas som populära.</p>
+        </div>
+        <div class="luna-overview-actions">
+            <a class="luna-btn" asp-controller="Menu" asp-action="Index">Visa menyn</a>
+            <a class="luna-btn" asp-controller="Menu" asp-action="Create">Lägg till rätt</a>
+        </div>
+    </section>
+
+    <section class="luna-overview-row" aria-labelledby="overview-tables">
+        <div>
+            <h2 id="overview-tables">Bord</h2>
+            <p class="luna-muted">Hantera restaurangens bord och hur många gäster de rymmer.</p>
+        </div>
+        <div class="luna-overview-actions">
+            <a class="luna-btn" asp-controller="Table" asp-action="Index">Visa bord</a>
+            <a class="luna-btn" asp-controller="Table" asp-action="Create">Lägg till bord</a>
+        </div>
+    </section>
 </div>
