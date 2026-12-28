@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useBooking } from '../../context/useBooking'
-import { getDayAvailability, toUserMessage } from '../../api/bookingApi'
+import { getDayAvailability, getTables, toUserMessage } from '../../api/bookingApi'
 import { formatDate, formatGuests, formatTime } from '../../utils/format'
 import Button from '../Button'
 import Choice from './Choice'
 import ErrorMessage from './ErrorMessage'
+import FloorPlan from './FloorPlan'
 import { actionsClass, eyebrowClass } from './styles'
 
 export default function SelectTimeAndTable({ onBack, onNext }) {
@@ -12,6 +13,14 @@ export default function SelectTimeAndTable({ onBack, onNext }) {
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [allTables, setAllTables] = useState([])
+
+  useEffect(() => {
+    // Without the full list the plan still works; it just shows only the free tables.
+    getTables()
+      .then((tables) => setAllTables(tables ?? []))
+      .catch((e) => console.error('Could not load tables for the floor plan', e))
+  }, [])
 
   useEffect(() => {
     // A slow, outdated response must not overwrite a newer one.
@@ -86,18 +95,15 @@ export default function SelectTimeAndTable({ onBack, onNext }) {
         {status === 'ready' && selectedSlot && (
           <fieldset>
             <legend className={eyebrowClass}>Bord</legend>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {selectedSlot.freeTables.map((table) => (
-                <Choice
-                  key={table.tableId}
-                  name="table"
-                  checked={tableId === table.tableId}
-                  onChange={() => set('tableId', table.tableId)}
-                >
-                  <span className="block font-display text-2xl lining-nums">{table.tableNr ?? `Bord ${table.tableId}`}</span>
-                  <span className="text-sm">{table.capacity} platser</span>
-                </Choice>
-              ))}
+            <p className="mt-2 text-sm text-ivory/70">Välj ett ledigt bord på kartan. Bordets storlek visar hur många det rymmer.</p>
+            <div className="mt-4">
+              <FloorPlan
+                tables={allTables.length > 0 ? allTables : selectedSlot.freeTables}
+                freeTableIds={new Set(selectedSlot.freeTables.map((t) => t.tableId))}
+                guests={guests}
+                selectedId={tableId}
+                onSelect={(id) => set('tableId', id)}
+              />
             </div>
           </fieldset>
         )}
