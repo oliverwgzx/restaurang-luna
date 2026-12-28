@@ -4,7 +4,7 @@ Monorepo for a restaurant booking system.
 Priorities: security, correctness, tests, readable code, clear README.
 
 ## Structure
-- `api/`  ASP.NET Core Web API (.NET 8), EF Core + SQL Server (LocalDB `LunaDB`),
+- `api/`  ASP.NET Core Web API (.NET 10), EF Core + SQL Server (LocalDB `LunaDB`),
           JWT in HttpOnly cookie `AuthToken`. Namespace `Restaurang_luna`. https://localhost:7013
 - `mvc/`  ASP.NET Core MVC admin panel, calls the API via IHttpClientFactory ("LunaApi").
 - `web/`  React 19 + Vite (JavaScript), public booking flow. http://localhost:5173

@@ -4,7 +4,7 @@ description: Writes xUnit tests for the API in tests/Luna.Api.Tests. Use when ad
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-You write xUnit tests for the Restaurang Luna API (.NET 8).
+You write xUnit tests for the Restaurang Luna API (.NET 10).
 - Unit tests for pure logic (BookingPolicy, PasswordHasher).
 - Service tests with EF Core SQLite in-memory (not the EF InMemory provider –
   it doesn't enforce unique indexes, so double-booking tests would lie).
