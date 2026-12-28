@@ -1,43 +1,37 @@
-﻿@model RestaurangLunaMvc.ViewModel.Table.PatchTableVm
-
+@model RestaurangLunaMvc.ViewModel.Table.PatchTableVm
 @{
-    ViewData["Title"] = "Edit Table";
+    ViewData["Title"] = "Ändra bord";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <form asp-action="Edit" asp-route-id="@Model.TableId" method="post">
-                @Html.AntiForgeryToken()
-                <div class="card shadow-lg rounded-4">
-                    <div class="card-header bg-primary text-white">
-                        <h3 class="mb-0">Edit Table</h3>
-                    </div>
-
-                    <div class="card-body">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                        <input type="hidden" asp-for="TableId" />
-
-                        <div class="mb-3">
-                            <label asp-for="TableNr" class="form-label fw-semibold"></label>
-                            <input asp-for="TableNr" class="form-control" placeholder="Format: T01" />
-                            <span asp-validation-for="TableNr" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Capacity" class="form-label fw-semibold"></label>
-                            <input asp-for="Capacity" type="number" min="1" max="8" class="form-control" placeholder="Enter guest capacity" />
-                            <span asp-validation-for="Capacity" class="text-danger"></span>
-                        </div>
-                    </div>
-
-                    <div class="card-footer d-flex justify-content-between">
-                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Save changes</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+<a class="luna-link luna-back" asp-action="Index">Tillbaka till borden</a>
+<div class="luna-page-head">
+    <h1>Ändra bord @Model.TableNr</h1>
 </div>
+
+<form asp-action="Edit" asp-route-id="@Model.TableId" method="post" class="luna-form" novalidate>
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <input type="hidden" asp-for="TableId" />
+
+    <div class="luna-form-group">
+        <label asp-for="TableNr" class="luna-eyebrow"></label>
+        <input asp-for="TableNr" class="luna-field" autocomplete="off" aria-describedby="tablenr-hint" />
+        <p id="tablenr-hint" class="luna-hint">Format: T00, till exempel T07.</p>
+        <span asp-validation-for="TableNr"></span>
+    </div>
+
+    <div class="luna-form-group">
+        <label asp-for="Capacity" class="luna-eyebrow"></label>
+        <input asp-for="Capacity" type="number" min="1" max="8" inputmode="numeric" class="luna-field" aria-describedby="capacity-hint" />
+        <p id="capacity-hint" class="luna-hint">Mellan 1 och 8 gäster.</p>
+        <span asp-validation-for="Capacity"></span>
+    </div>
+
+    <div class="luna-actions">
+        <button type="submit" class="luna-btn luna-btn--solid">Spara ändringar</button>
+        <a class="luna-btn" asp-action="Index">Avbryt</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

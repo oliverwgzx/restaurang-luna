@@ -1,44 +1,59 @@
-﻿@model IEnumerable<RestaurangLunaMvc.ViewModel.Table.GetTableListVm>
-
+@model IEnumerable<RestaurangLunaMvc.ViewModel.Table.GetTableListVm>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Bord";
+    var isLoggedIn = Context.Request.Cookies.ContainsKey("AuthToken");
 }
 
-<h1>Tables</h1>
-@if (Context.Request.Cookies.ContainsKey("AuthToken"))
+<div class="luna-page-head">
+    <div>
+        <p class="luna-eyebrow mb-2">Admin</p>
+        <h1>Bord</h1>
+    </div>
+    @if (isLoggedIn)
+    {
+        <a class="luna-btn luna-btn--solid" asp-action="Create">Lägg till bord</a>
+    }
+</div>
+
+@if (Model is null || !Model.Any())
 {
-    <a class="btn btn-primary" asp-area="" asp-controller="Table" asp-action="Create">Add new table</a>
+    <p>Inga bord ännu.</p>
+    @if (isLoggedIn)
+    {
+        <a class="luna-link" asp-action="Create">Lägg till det första bordet</a>
+    }
 }
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                Table number
-            </th>
-            <th>
-                Guest capacity
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.TableNr)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Capacity)
-            </td>
-                @if (Context.Request.Cookies.ContainsKey("AuthToken"))
+else
+{
+    <div class="table-responsive">
+        <table class="luna-table">
+            <caption class="visually-hidden">Restaurangens bord</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Bordsnummer</th>
+                    <th scope="col" class="luna-num">Antal platser</th>
+                    @if (isLoggedIn)
+                    {
+                        <th scope="col"><span class="visually-hidden">Åtgärder</span></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
                 {
-                    <td>
-                        <a href="@Url.Action("Edit", new { id = item.TableId })" class="btn btn-primary btn btn-sm m-2">Edit</a>
-                        <a href="@Url.Action("Delete", "Table", new { id = item.TableId })" class="btn btn-danger btn-sm">Delete</a>
-                    </td>
+                    <tr>
+                        <td>@item.TableNr</td>
+                        <td class="luna-num">@item.Capacity</td>
+                        @if (isLoggedIn)
+                        {
+                            <td class="luna-nowrap text-end">
+                                <a class="luna-link" asp-action="Edit" asp-route-id="@item.TableId" aria-label="Ändra bord @item.TableNr">Ändra</a>
+                                <a class="luna-link" asp-action="Delete" asp-route-id="@item.TableId" aria-label="Ta bort bord @item.TableNr">Ta bort</a>
+                            </td>
+                        }
+                    </tr>
                 }
-        </tr>
+            </tbody>
+        </table>
+    </div>
 }
-    </tbody>
-</table>

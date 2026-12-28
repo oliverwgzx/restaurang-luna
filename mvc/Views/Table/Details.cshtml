@@ -1,30 +1,21 @@
-﻿@model RestaurangLunaMvc.Models.Table
-
+@model RestaurangLunaMvc.Models.Table
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Bord";
 }
 
-<h1>Details</h1>
+<a class="luna-link luna-back" asp-action="Index">Tillbaka till borden</a>
+<div class="luna-page-head">
+    <h1>Bord @Model.TableNr</h1>
+    <a class="luna-btn" asp-action="Edit" asp-route-id="@Model.TableId">Ändra</a>
+</div>
 
-<div>
-    <h4>Table</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TableNr)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TableNr)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Capacity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Capacity)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.TableId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<dl class="luna-details">
+    <div>
+        <dt class="luna-eyebrow">Bordsnummer</dt>
+        <dd>@Model.TableNr</dd>
+    </div>
+    <div>
+        <dt class="luna-eyebrow">Antal platser</dt>
+        <dd>@Model.Capacity</dd>
+    </div>
+</dl>
