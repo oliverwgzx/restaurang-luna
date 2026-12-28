@@ -1,6 +1,6 @@
+﻿using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Restaurang_luna.Data;
 using Restaurang_luna.DTOs.Booking.Other;
 using Restaurang_luna.Extensions;
@@ -60,28 +60,27 @@ namespace Restaurang_luna
                 c.MapType<BookingBucket>(() =>
                 {
                     var names = Enum.GetNames(typeof(BookingBucket))
-                    .Select(n => (IOpenApiAny)new OpenApiString(n))
+                    .Select(n => (JsonNode)JsonValue.Create(n)!)
                     .ToList();
 
                     return new OpenApiSchema
                     {
-                        Type = "string",
+                        Type = JsonSchemaType.String,
                         Enum = names
                     };
                 });
                 c.MapType<DateTimeOffset>(() => new OpenApiSchema
                 {
-                    Type = "string",
+                    Type = JsonSchemaType.String,
                     Format = "date-time",
-                    Example = new OpenApiString("2025-08-27 16:00")
+                    Example = JsonValue.Create("2025-08-27 16:00")
                 });
 
                 c.MapType<DateTimeOffset?>(() => new OpenApiSchema
                 {
-                    Type = "string",
+                    Type = JsonSchemaType.String | JsonSchemaType.Null,
                     Format = "date-time",
-                    Nullable = true,
-                    Example = new OpenApiString("2025-08-27 16:00")
+                    Example = JsonValue.Create("2025-08-27 16:00")
                 });
             });
 
