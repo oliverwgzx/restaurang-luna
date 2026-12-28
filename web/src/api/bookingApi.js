@@ -14,6 +14,12 @@ export async function getDayAvailability({ date, guests }) {
   );
   return data; 
 }
+// All tables, booked or not, so the floor plan can show the whole room.
+export async function getTables() {
+  const { data } = await axios.get(`${API_URL}/table`);
+  return data;
+}
+
 export const createBooking = async (bookingData) => {
   const response = await axios.post(BOOKING_URL, bookingData, {
      withCredentials: true,
