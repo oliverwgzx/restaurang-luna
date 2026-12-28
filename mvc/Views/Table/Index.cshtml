@@ -15,7 +15,11 @@
     }
 </div>
 
-@if (Model is null || !Model.Any())
+@if (ViewData["LoadFailed"] is true)
+{
+    @* The error message comes from the layout's status partial. *@
+}
+else if (Model is null || !Model.Any())
 {
     <p>Inga bord ännu.</p>
     @if (isLoggedIn)
