@@ -1,7 +1,5 @@
-﻿using Azure;
-using Microsoft.AspNetCore.Http;
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
-using RestaurangLunaMvc.ViewModel.Menu;
 using RestaurangLunaMvc.ViewModel.Table;
 
 namespace RestaurangLunaMvc.Controllers
@@ -9,173 +7,217 @@ namespace RestaurangLunaMvc.Controllers
     public class TableController : Controller
     {
         private readonly HttpClient _httpClient;
-        public TableController(IHttpClientFactory clientFactory)
+        private readonly ILogger<TableController> _logger;
+
+        public TableController(IHttpClientFactory clientFactory, ILogger<TableController> logger)
         {
             _httpClient = clientFactory.CreateClient("LunaApi");
-        }
-        [HttpGet]
-        public async Task<IActionResult> Index()
-        {
-            var tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table");
-            return View("Index", tables);
+            _logger = logger;
         }
 
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            try
+            {
+                var tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table", ct);
+                return View(tables ?? new List<GetTableListVm>());
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                // The API answers 404 when there are no tables, which is not a failure here.
+                return View(new List<GetTableListVm>());
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not load tables from the API");
+                TempData["ErrorMessage"] = "Kunde inte hämta borden. Försök igen om en stund.";
+                ViewData["LoadFailed"] = true;
+                return View(new List<GetTableListVm>());
+            }
+        }
+
+        [HttpGet]
+        public IActionResult Create()
         {
             return View(new CreateTableVm());
         }
 
-        // POST: TableController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(CreateTableVm vm)
+        public async Task<IActionResult> Create(CreateTableVm vm, CancellationToken ct)
         {
             if (!ModelState.IsValid)
             {
                 return View(vm);
             }
 
-            var authToken = Request.Cookies["AuthToken"];
-            if (!string.IsNullOrEmpty(authToken))
+            ForwardAuthToken();
+
+            try
             {
-                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+                var response = await _httpClient.PostAsJsonAsync("Table", vm, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = $"Bord {vm.TableNr} har lagts till.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Only the status is logged: in development the API's error body can contain the auth cookie.
+                _logger.LogWarning("API rejected new table with status {StatusCode}", (int)response.StatusCode);
+
+                if (await IsTableNrTakenAsync(vm.TableNr, null, ct))
+                {
+                    ModelState.AddModelError(nameof(vm.TableNr), "Det finns redan ett bord med det numret.");
+                    return View(vm);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not create table");
             }
 
-            var response = await _httpClient.PostAsJsonAsync("Table", vm);
-
-            if (response.IsSuccessStatusCode)
-            {
-                return RedirectToAction(("Index"));
-                
-            }
-
-            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
-            {
-                ModelState.AddModelError(nameof(vm.TableNr), "That table number already exists.");
-                return View(vm);
-            }
-            var details = await response.Content.ReadAsStringAsync();
-            ModelState.AddModelError(string.Empty, $"Create failed: {details}");
-
-            return RedirectToAction(("Index"));
+            ModelState.AddModelError(string.Empty, "Bordet kunde inte sparas. Försök igen om en stund.");
+            return View(vm);
         }
-        [HttpGet]
-        public async Task<ActionResult> Edit(int id)
-        {
-            var tables = await _httpClient.GetFromJsonAsync<GetTableListVm>(($"Table/{id}"));
 
-            if (tables == null)
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var table = await GetTableAsync(id, ct);
+            if (table == null)
             {
-                return NotFound();
+                return RedirectToAction(nameof(Index));
             }
 
             var patchModel = new PatchTableVm
             {
                 TableId = id,
-                TableNr = tables.TableNr,
-                Capacity = tables.Capacity
+                TableNr = table.TableNr,
+                Capacity = table.Capacity
             };
 
             return View(patchModel);
         }
 
-        // POST: TableController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, PatchTableVm model)
+        public async Task<IActionResult> Edit(int id, PatchTableVm model, CancellationToken ct)
         {
             if (id != model.TableId)
             {
                 return BadRequest();
             }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
+
+            ForwardAuthToken();
+
             try
             {
-                var authToken = Request.Cookies["AuthToken"];
-                if (!string.IsNullOrEmpty(authToken))
-                {
-                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
-                }
-
-                var response = await _httpClient.PatchAsJsonAsync($"Table/{id}", model);
+                var response = await _httpClient.PatchAsJsonAsync($"Table/{id}", model, ct);
                 if (response.IsSuccessStatusCode)
                 {
-                    TempData["SuccessMessage"] = "Table was updated successfully";
-                    return RedirectToAction("Index");
+                    TempData["SuccessMessage"] = $"Bord {model.TableNr} har uppdaterats.";
+                    return RedirectToAction(nameof(Index));
                 }
-                else
+
+                _logger.LogWarning("API rejected update of table {TableId} with status {StatusCode}", id, (int)response.StatusCode);
+
+                if (await IsTableNrTakenAsync(model.TableNr, id, ct))
                 {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    ModelState.AddModelError("", $"Failed to update table: {errorContent}");
-                    return View(model); 
+                    ModelState.AddModelError(nameof(model.TableNr), "Det finns redan ett bord med det numret.");
+                    return View(model);
                 }
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                ModelState.AddModelError("", $"Could not update table: {ex.Message}");
-                return View(model);
+                _logger.LogError(ex, "Could not update table {TableId}", id);
             }
+
+            ModelState.AddModelError(string.Empty, "Ändringarna kunde inte sparas. Försök igen om en stund.");
+            return View(model);
         }
 
-        // GET: TableController/Delete/5
-        public async Task<IActionResult> Delete(int id)
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
-            try
+            var table = await GetTableAsync(id, ct);
+            if (table == null)
             {
-                var table = await _httpClient.GetFromJsonAsync<GetTableListVm>($"Table/{id}");
-
-                if (table == null)
-                {
-                    return NotFound();
-                }
-
-                return View(table);
-            }
-            catch (HttpRequestException)
-            {
-                return NotFound();
-            }
-            catch (Exception ex)
-            {
-                TempData["ErrorMessage"] = $"Error retrieving table: {ex.Message}";
                 return RedirectToAction(nameof(Index));
             }
+
+            return View(table);
         }
 
-        // POST: TableController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirm(int id)
+        public async Task<IActionResult> DeleteConfirm(int id, CancellationToken ct)
+        {
+            ForwardAuthToken();
+
+            try
+            {
+                var response = await _httpClient.DeleteAsync($"Table/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = "Bordet har tagits bort.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                _logger.LogWarning("API rejected deletion of table {TableId} with status {StatusCode}", id, (int)response.StatusCode);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not delete table {TableId}", id);
+            }
+
+            TempData["ErrorMessage"] = "Bordet kunde inte tas bort. Försök igen om en stund.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>Returns the table, or null after setting an error message for the table list.</summary>
+        private async Task<GetTableListVm?> GetTableAsync(int id, CancellationToken ct)
         {
             try
             {
-                var authToken = Request.Cookies["AuthToken"];
-                if (!string.IsNullOrEmpty(authToken))
+                var table = await _httpClient.GetFromJsonAsync<GetTableListVm>($"Table/{id}", ct);
+                if (table != null)
                 {
-                    _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
-                }
-
-                var response = await _httpClient.DeleteAsync($"Table/{id}");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    TempData["SuccessMessage"] = "Table deleted successfully!";
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = "Failed to delete table.";
+                    // The API leaves TableId as 0 for a single table, so the delete form would target the wrong id.
+                    table.TableId = id;
+                    return table;
                 }
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting table: {ex.Message}";
+                _logger.LogError(ex, "Could not load table {TableId}", id);
             }
 
-            return RedirectToAction(nameof(Index));
+            TempData["ErrorMessage"] = "Bordet kunde inte hittas.";
+            return null;
+        }
+
+        // The API answers a duplicate number with a plain 500, so the list tells us whether that was the cause.
+        private async Task<bool> IsTableNrTakenAsync(string? tableNr, int? ownTableId, CancellationToken ct)
+        {
+            var tables = await _httpClient.GetFromJsonAsync<List<GetTableListVm>>("Table", ct);
+            return tables?.Any(t => t.TableId != ownTableId
+                && string.Equals(t.TableNr, tableNr, StringComparison.OrdinalIgnoreCase)) == true;
+        }
+
+        // Same token forwarding as MenuController; it is replaced in the security fix for the shared cookie jar.
+        private void ForwardAuthToken()
+        {
+            var authToken = Request.Cookies["AuthToken"];
+            if (!string.IsNullOrEmpty(authToken))
+            {
+                _httpClient.DefaultRequestHeaders.Add("Cookie", $"AuthToken={authToken}");
+            }
         }
     }
 }
